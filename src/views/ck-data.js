@@ -167,7 +167,7 @@ export function trendOf(H, day, k) {
   const m28 = series(H.map, k, day, 28).map((p) => p.v).filter((v) => v != null);
   const avg = m28.length >= 4 ? mean(m28) : null;
   const row = (pts.filter((p) => p.v != null).pop() || {}).r;
-  const band = row && M[k].normal ? M[k].normal(row) : null;
+  const band = row && M[k] && M[k].normal ? M[k].normal(row) : null;
   return { pts, avg, band, vals: pts.map((p) => p.v).filter((v) => v != null) };
 }
 

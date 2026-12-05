@@ -57,6 +57,11 @@ export function Sources() {
   const hide = set.hideEmpty !== false;
   const seed = gearSeed();
   const pmc = hm.pmc || {};
+  // Hinweise des letzten Abgleichs, je Quelle: ein gescheiterter Teilschritt bleibt sonst unbemerkt,
+  // weil der Abgleich insgesamt durchläuft und der Status weiter „verbunden“ zeigt.
+  const notes = hm.notes || [];
+  const wNote = notes.filter((x) => x.startsWith('Withings')).join(' · ') || null;
+  const gNote = notes.filter((x) => !x.startsWith('Withings') && !x.startsWith('athletedata')).join(' · ') || null;
   return (
     <div class="view">
       <Top title="Datenquellen" />
@@ -64,19 +69,22 @@ export function Sources() {
         <div class="card p src-card">
           {!s ? <div class="small muted" style="padding:10px 0">Lädt …</div> : s.error ? <div class="small" style="padding:10px 0">{s.error}</div> : (
             <Fragment>
-              <Row name="Garmin" ok={g.configured && (!test || test.ok)} state={!g.configured ? 'nicht eingerichtet' : test ? (test.ok ? 'verbunden' : 'Fehler') : 'eingerichtet'}>
+              <Row name="Garmin" ok={g.configured && !gNote && (!test || test.ok)} state={!g.configured ? 'nicht eingerichtet' : test ? (test.ok ? 'verbunden' : 'Fehler') : gNote ? 'Abgleich unvollständig' : 'eingerichtet'}>
                 <div class="small muted">Aktivitäten, Schlaf, HRV, Ruhepuls, Body Battery, Stress, Schritte, VO2max.</div>
                 <div class="small">Aktivitäten: {when(sync.lastSync)} · Gesundheit: {when(hm.lastSync)}{hm.lastDay ? ', Werte bis ' + dMid(hm.lastDay) : ''}</div>
                 {fitPaused() ? <div class="small muted">Garmin drosselt gerade; Strecken werden in ein paar Minuten weiter geladen.</div> : null}
+                {gNote ? <div class="tiny" style="color:var(--warn-ink)">Letzter Abgleich: {gNote}</div> : null}
                 {!g.configured ? <div class="tiny faint">Trag deinen Garmin-API-Schlüssel in Vercel als GARMIN_API_KEY ein und stelle neu bereit.</div> : null}
                 {test && !test.ok ? <div class="tiny" style="color:var(--bad)">{test.error}</div> : null}
                 {g.configured ? <button type="button" class="btn sec2" disabled={busy} onClick={check}>{busy ? 'Prüfe …' : 'Verbindung prüfen'}</button> : null}
               </Row>
-              <Row name="Withings" ok={w.connected} state={!w.configured ? 'nicht eingerichtet' : w.connected ? 'verbunden' : 'nicht verbunden'}>
+              <Row name="Withings" ok={w.connected && !wNote} state={!w.configured ? 'nicht eingerichtet' : !w.connected ? 'nicht verbunden' : wNote ? 'Abgleich fehlgeschlagen' : 'verbunden'}>
                 <div class="small muted">Gewicht, Körperzusammensetzung und EKG der Waage.</div>
                 <div class="small">{lastW ? 'Letzte Messung ' + dMid(lastW.date) : 'Noch keine Messung'}{w.connected && w.since ? ' · verbunden seit ' + dt(w.since) : ''}</div>
                 {w.connected && (nEcg || healthMeta().ecg) ? <div class="small">{nEcg ? 'EKG an ' + nEcg + ' Tagen übernommen' : 'EKG: Withings hat bisher keine Aufnahmen übermittelt'}</div> : null}
                 {!w.configured ? <div class="tiny faint">Braucht eine eigene Withings-Entwickler-App (WITHINGS_CLIENT_ID und WITHINGS_CLIENT_SECRET in Vercel).</div> : null}
+                {wNote ? <div class="tiny" style="color:var(--warn-ink)">Letzter Abgleich: {wNote}</div> : null}
+                {wNote && /nmeldung|unauthoriz|invalid/i.test(wNote) ? <a class="btn" href="/api/withings?a=start">Withings neu verbinden</a> : null}
                 {w.configured && !w.connected ? <a class="btn" href="/api/withings?a=start">Mit Withings verbinden</a> : null}
                 {w.connected ? <button type="button" class="btn sec2" onClick={unlink}>Withings trennen</button> : null}
               </Row>

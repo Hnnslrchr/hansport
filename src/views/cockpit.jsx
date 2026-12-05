@@ -122,6 +122,9 @@ export function Cockpit() {
   const S = getState();
   const stand = Math.max((S.meta.sync && S.meta.sync.lastSync) || 0, meta.lastSync || 0) || null;
   const busy = st.syncing || st.healthSyncing;
+  // Scheitert nur ein Teilschritt, gilt der Abgleich als erfolgreich: der Hinweis dazu steht
+  // in den Notizen des letzten Abgleichs und wird hier sichtbar, sonst bliebe er unbemerkt.
+  const syncWarn = st.healthError || (!busy && meta.notes && meta.notes.length ? meta.notes.join(' · ') : null);
   const ds = useMemo(() => dayStats(d.list, H, day), [d.v, H, day]);
   const F = useMemo(() => formOf(H, day), [H, day]);
   const w = useMemo(() => weekStats(d.list, day), [d.v, day]);
@@ -150,7 +153,7 @@ export function Cockpit() {
           </div>
         </div>
       </div>
-      {st.healthError ? <div class="hp-banner ck-pad" role="status"><Ico n="warning-triangle" /><div><b>Abgleich unvollständig.</b> Angezeigt wird der letzte Stand.<span class="ck-err">{st.healthError}</span></div></div> : null}
+      {syncWarn ? <div class="hp-banner ck-pad" role="status"><Ico n="warning-triangle" /><div><b>Abgleich unvollständig.</b> Angezeigt wird der letzte Stand.<span class="ck-err">{syncWarn}</span>{WEB && !st.healthError ? <button type="button" class="btn sec2" style="margin-top:8px" onClick={() => push('sources')}>Datenquellen prüfen</button> : null}</div></div> : null}
       {noHealth && !busy && !d.list.length ? <div class="hp-banner ck-pad"><Ico n="info-circle" /><div style="flex:1">Noch keine Daten. Gleiche {WEB ? 'Garmin und Withings' : ACT_SRC} ab.<div style="margin-top:8px"><button type="button" class="btn" disabled={busy} onClick={refreshAll}>Jetzt abgleichen</button></div></div></div> : null}
 
       {mode === 'morgen' ? <HeroMorning F={F} H={H} day={day} detail={detail} N={N} />
@@ -277,8 +280,8 @@ function HealthSection({ H, day, detail }) {
     <div data-m="health">
       <SecHead title="Gesundheit" onAll={() => setTab('health')} />
       {detail
-        ? <div class="ck-rows">{items.map((x) => <HealthRow x={x} day={day} H={H} />)}</div>
-        : <div class="ck-grid">{items.map((x) => <HealthTile x={x} day={day} />)}</div>}
+        ? <div class="ck-rows">{items.map((x) => <HealthRow key={x.k} x={x} day={day} H={H} />)}</div>
+        : <div class="ck-grid">{items.map((x) => <HealthTile key={x.k} x={x} day={day} />)}</div>}
     </div>
   );
 }

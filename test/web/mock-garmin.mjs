@@ -70,6 +70,13 @@ http.createServer(async (req, res) => {
     res.writeHead(200, { 'content-type': 'text/event-stream' });
     return res.end('event: message\ndata: ' + JSON.stringify({ jsonrpc: '2.0', id: m.id, result }) + '\n\n');
   }
+  if (p === '/v2/oauth2') {
+    let body = ''; for await (const c of req) body += c;
+    const b = new URLSearchParams(body);
+    calls['w:token:' + b.get('grant_type')] = (calls['w:token:' + b.get('grant_type')] || 0) + 1;
+    if (b.get('client_id') !== 'wid' || b.get('client_secret') !== 'wsec') return json({ status: 503, error: 'invalid_client' });
+    return json({ status: 0, body: { access_token: 'wtok', refresh_token: 'wref', expires_in: 10800, userid: '42', scope: 'user.metrics' } });
+  }
   if (p === '/v2/heart') {
     let body = ''; for await (const c of req) body += c;
     if (req.headers.authorization !== 'Bearer wtok') return json({ status: 401 });

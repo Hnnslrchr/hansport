@@ -2,14 +2,14 @@ import { h, Fragment } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { GoalRow } from './overview.jsx';
 import { useData, ActRow, RouteShape } from './common.jsx';
-import { Top, Section, Icon, Seg, Chips, Mark, Cell, Sheet, Stepper, Scale, Note, sportColor } from '../ui/kit.jsx';
+import { Top, Section, Icon, Seg, Chips, Mark, Cell, Sheet, Stepper, Scale, sportColor } from '../ui/kit.jsx';
 import { push, openSheet, closeSheet } from '../nav.js';
 import { getState, setDoc, newId, toast } from '../store.js';
 import { SPORT_ORDER, SPORTS, sportLabel, dsport, sportIcon } from '../sports.js';
 import { aggregate, recurringSegments, recurringClimbs, splitCompare, routeMetric, median } from '../analysis.js';
-import { climbCandidates, climbProgress, scanClimbs } from '../climbs.js';
+import { climbProgress, scanClimbs } from '../climbs.js';
 import { labelsNear } from '../ui/basemap.js';
-import { hours, km, hm, int, num, monthName, dateMid, dateShort, clock, dur, today, NB } from '../format.js';
+import { hours, km, hm, int, num, monthName, dateMid, dateShort, clock, today, NB } from '../format.js';
 import { ACT_SRC } from '../env.js';
 
 export function Activities({ sport: initSport, range, label, tab: initTab }) {

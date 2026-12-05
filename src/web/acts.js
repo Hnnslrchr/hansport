@@ -331,8 +331,11 @@ function gidOf(id) {
 const noSource = () => new SyncError('no_source', 'Für diese Aktivität gibt es keine Garmin-Aufzeichnung (nur aus Strava übernommen). Zeitreihen sind daher nicht verfügbar.');
 
 const memStreams = {};
+// Fehlt die FIT-Datei bei Garmin, bleibt sie fehlend: in dieser Sitzung nicht erneut abfragen.
+const noFit = new Set();
 export async function loadStreams(id, { fetch: doFetch = true } = {}) {
   if (memStreams[id]) return memStreams[id];
+  if (noFit.has(id)) throw noSource();
   const local = await kvGet('st:' + id);
   if (local) return (memStreams[id] = expandStream(local));
   const remote = await getDocOnce('streams/' + id);
@@ -340,7 +343,7 @@ export async function loadStreams(id, { fetch: doFetch = true } = {}) {
   if (!doFetch) return null;
   const gid = gidOf(id);
   if (!gid) throw noSource();
-  const p = await fit(gid, 'streams', { res: 1000 });
+  const p = await fit(gid, 'streams', { res: 1000 }).catch((e) => { if (e && e.status === 404) { noFit.add(id); throw noSource(); } throw e; });
   const s = normalizeStreams(p, 1000);
   if (!s) throw new SyncError('tool_error', 'Keine Zeitreihen für diese Aktivität');
   const c = compactStream(s);

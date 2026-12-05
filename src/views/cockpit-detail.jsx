@@ -6,7 +6,7 @@ import { Ico } from '../ui/hp.jsx';
 import { DevBar } from '../ui/r5.jsx';
 import { StageBars, BandLine, RangeBars, ShareBars, GoalCols, PmcChart, WeightChart, StepLine, Bullet } from '../ui/ck-charts.jsx';
 import { push } from '../nav.js';
-import { M, latest, series } from '../metrics.js';
+import { M, latest } from '../metrics.js';
 import { addDays } from '../analysis.js';
 import { loadRatio } from '../coach-logic.js';
 import { hmm } from '../viz-data.js';
@@ -100,8 +100,11 @@ function BedDots({ items, target }) {
 // ---------- 3. Gesundheit: je Kennzahl eine Karte mit der passenden Darstellung ----------
 // Kopf: Name und Einordnung. Darunter der Wert und die Veränderung zum Schnitt der letzten
 // 28 Tage – so steht die Entwicklung neben der Zahl. Dann das Diagramm, dann die beiden Mittel.
-export function HealthRow({ x, day, H }) {
-  if (x.k === 'vo2') return <Vo2Row x={x} day={day} H={H} />;
+export function HealthRow(p) {
+  return p.x.k === 'vo2' ? <Vo2Row x={p.x} day={p.day} H={p.H} /> : <MetricRow x={p.x} day={p.day} H={p.H} />;
+}
+
+function MetricRow({ x, day, H }) {
   // Beim Schlaf ist die Dauer die Kernzahl; der Score steht als Einordnung daneben
   if (x.k === 'slScore' && x.r && (x.r.slMin != null || (x.r.sl && x.r.sl.total != null))) {
     const tot = x.r.sl && x.r.sl.total != null ? x.r.sl.total : x.r.slMin;

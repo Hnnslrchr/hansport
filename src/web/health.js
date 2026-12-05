@@ -94,7 +94,7 @@ async function doSync({ full = false } = {}) {
   const put = (d, patch) => { if (!d) return; const x = days[d] || (days[d] = {}); for (const [k, v] of Object.entries(patch)) if (v != null) x[k] = v && typeof v === 'object' && !Array.isArray(v) && x[k] && typeof x[k] === 'object' ? { ...x[k], ...v } : v; };
   const notes = [];
   let firstErr = null, bbDone = false, slProbe = null, ecgDone = null;
-  const step = async (label, fn) => { try { await fn(); } catch (e) { if (['unauthorized', 'garmin_not_configured', 'garmin_key_invalid'].includes(e && e.code)) throw e; firstErr = firstErr || e; notes.push(label + ': ' + explainHealth(e)); } };
+  const step = async (label, fn) => { try { await fn(); } catch (e) { if (['unauthorized', 'garmin_not_configured', 'garmin_key_invalid'].includes(e && e.code)) throw e; firstErr = firstErr || e; const m = explainHealth(e); if (!notes.some((x) => x.endsWith(m))) notes.push(label + ': ' + m); } };
   const prog = (t) => setStatus({ healthProgress: t });
   try {
     // 1) Tageswerte (Schritte, Puls, Stress, Body Battery, Kalorien, Atmung)
