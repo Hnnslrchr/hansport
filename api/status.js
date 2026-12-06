@@ -3,6 +3,7 @@ import { guarded, json } from '../lib/http.js';
 import { garminConfigured, garminPing } from '../lib/garmin.js';
 import { withingsConfigured, status as wStatus } from '../lib/withings.js';
 import { adConfigured, adTool } from '../lib/athletedata.js';
+import { runCheck } from '../lib/check.js';
 
 export const GET = guarded(async (req) => {
   const u = new URL(req.url);
@@ -15,6 +16,7 @@ export const GET = guarded(async (req) => {
     region: process.env.VERCEL_REGION || null,
   };
   try { Object.assign(out.withings, await wStatus()); } catch (e) { out.withings.error = String(e.message || e).slice(0, 120); }
+  if (u.searchParams.get('check') === '1') return json(await runCheck());
   if (u.searchParams.get('test') === 'garmin' && out.garmin.configured) {
     try { await garminPing(); out.garmin.ok = true; } catch (e) { out.garmin.ok = false; out.garmin.error = String(e.message || e).slice(0, 200); }
   }

@@ -46,7 +46,7 @@ export function Check() {
 
   const run = async () => {
     setBusy(true); setErr(null);
-    try { const r = await api('/api/check'); if (live.current) setRes(r); }
+    try { const r = await api('/api/status?check=1'); if (live.current) setRes(r); }
     catch (e) { if (live.current) setErr(e.message || String(e)); }
     finally { if (live.current) setBusy(false); }
   };
