@@ -33,6 +33,7 @@ export function More() {
       </div>
       <div class="list" style="margin-top:14px">
         {WEB ? <Cell onClick={() => push('sources')} title="Datenquellen" sub="Status und letzter Abgleich" /> : null}
+        {WEB ? <Cell onClick={() => push('check')} title="Systemcheck" sub="Alle Verbindungen prüfen" /> : null}
         <Cell onClick={() => push('settings')} title="Zonen und Einstellungen" />
         <Cell onClick={() => push('share')} title="Karte teilen" sub="Mit Privatzone um Start und Ziel" />
         <Cell onClick={() => push('data')} title="Daten und Datenschutz" sub="Export, Löschen, Abgleich" />

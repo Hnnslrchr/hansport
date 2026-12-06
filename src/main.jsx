@@ -26,6 +26,7 @@ import { GymSession, GymExercises, GymExercise, GymTemplates } from './views/gym
 import { More, Goals, GearList, GearItem, Reviews, Review, Settings, DataView, ShareMap, Guide } from './views/more.jsx';
 import { WEB } from './env.js';
 import { webBoot, Sources } from './web/views.jsx';
+import { Check } from './web/check.jsx';
 import { Dashboard } from './views/dashboard.jsx';
 import { startAlign } from './ui/align.js';
 import { startIntro } from './ui/intro.js';
@@ -63,6 +64,7 @@ const VIEWS = {
   review: (p) => <Review ym={p.ym} />,
   settings: () => <Settings />,
   sources: () => <Sources />,
+  check: () => <Check />,
   data: () => <DataView />,
   share: () => <ShareMap />,
   guide: () => <Guide />,

@@ -9,6 +9,7 @@ import { bulkWrite } from './db.js';
 import { athletedataOn, athletedataWanted, setAthletedataUse, recomputeHealth, healthDays, healthMeta } from './health.js';
 import { fitPaused } from './acts.js';
 import { seedGear, gearSeed } from '../gear.js';
+import { push } from '../nav.js';
 
 const dt = (ms) => new Date(ms).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -65,7 +66,7 @@ export function Sources() {
   return (
     <div class="view">
       <Top title="Datenquellen" />
-      <Section title="Verbunden">
+      <Section title="Verbunden" action="Systemcheck" onAction={() => push('check')}>
         <div class="card p src-card">
           {!s ? <div class="small muted" style="padding:10px 0">Lädt …</div> : s.error ? <div class="small" style="padding:10px 0">{s.error}</div> : (
             <Fragment>
