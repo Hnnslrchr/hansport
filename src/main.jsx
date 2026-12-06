@@ -144,11 +144,15 @@ async function start() {
     const last = (S.meta.sync && S.meta.sync.lastSync) || 0;
     if (Date.now() - last > maxAge && last) sync({}).catch(() => {});
     else if (last) analyzeQueue(10).catch(() => {});
-    const hl = (S.meta.health && S.meta.health.lastSync) || 0;
-    if (Date.now() - hl > maxAge && !S.status.healthSyncing) syncHealth().catch(() => {});
+    const hm = S.meta.health || {};
+    const hl = hm.lastSync || 0;
+    // War der letzte Abgleich unvollständig – etwa eine Störung bei Garmin –, früher erneut versuchen,
+    // damit die Werte von selbst nachkommen, sobald die Quelle wieder antwortet.
+    const hAge = hm.notes && hm.notes.length ? Math.min(maxAge, 8 * 60000) : maxAge;
+    if (Date.now() - hl > hAge && !S.status.healthSyncing) syncHealth().catch(() => {});
   };
   setTimeout(() => tryAuto(), 2500);
-  setInterval(() => { if (document.visibilityState === 'visible') tryAuto(55 * 60000); }, 60 * 60000);
+  setInterval(() => { if (document.visibilityState === 'visible') tryAuto(55 * 60000); }, 10 * 60000);
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') tryAuto(); });
 }
 start();
