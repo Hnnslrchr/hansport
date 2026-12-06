@@ -1,5 +1,5 @@
-// hansport 5c117a33fc / Daten 8d76d46ca8203577a7df
-const APP = 'hs-app-5c117a33fc', DATA = 'hs-data-8d76d46ca8203577a7df';
+// hansport b7793b0045 / Daten 8d76d46ca8203577a7df
+const APP = 'hs-app-b7793b0045', DATA = 'hs-data-8d76d46ca8203577a7df';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== APP && k !== DATA) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', (e) => {

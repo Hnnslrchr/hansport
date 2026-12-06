@@ -16,7 +16,10 @@ export function explainHealth(e) {
   const c = e && e.code;
   switch (c) {
     case 'garmin_not_configured': return 'Garmin ist noch nicht eingerichtet: GARMIN_API_KEY fehlt in Vercel.';
-    case 'garmin_key_invalid': return 'Garmin lehnt den API-Schlüssel ab. Erzeuge in Garmin Connect einen neuen und trage ihn in Vercel ein.';
+    case 'garmin_key_invalid': return 'Garmin lehnt den API-Schlüssel ab. Erzeuge im Garmin-Entwicklerportal einen neuen und trage ihn in Vercel als GARMIN_API_KEY ein.';
+    case 'garmin_token_unavailable': return 'Garmin gibt gerade kein Zugriffstoken aus (Störung bei Garmin). Der Abgleich holt die Werte beim nächsten Versuch nach; hält es über Stunden an, ist eher der Schlüssel abgelaufen.';
+    case 'garmin_token_failed': return 'Der Tokenabruf bei Garmin ist fehlgeschlagen. Prüfe GARMIN_API_KEY in Vercel.';
+    case 'garmin_unavailable': return 'Garmin ist gerade nicht erreichbar.';
     case 'garmin_rate_limited': return 'Garmin drosselt gerade. Versuch es gleich noch einmal.';
     case 'withings_not_configured': return 'Withings ist nicht eingerichtet (WITHINGS_CLIENT_ID/SECRET in Vercel).';
     case 'withings_not_connected': return 'Withings ist noch nicht verbunden (Mehr → Einstellungen).';
@@ -93,8 +96,20 @@ async function doSync({ full = false } = {}) {
   const days = {};
   const put = (d, patch) => { if (!d) return; const x = days[d] || (days[d] = {}); for (const [k, v] of Object.entries(patch)) if (v != null) x[k] = v && typeof v === 'object' && !Array.isArray(v) && x[k] && typeof x[k] === 'object' ? { ...x[k], ...v } : v; };
   const notes = [];
-  let firstErr = null, bbDone = false, slProbe = null, ecgDone = null;
-  const step = async (label, fn) => { try { await fn(); } catch (e) { if (['unauthorized', 'garmin_not_configured', 'garmin_key_invalid'].includes(e && e.code)) throw e; firstErr = firstErr || e; const m = explainHealth(e); if (!notes.some((x) => x.endsWith(m))) notes.push(label + ': ' + m); } };
+  let firstErr = null, garminDown = null, bbDone = false, slProbe = null, ecgDone = null;
+  // Scheitert der Tokenabruf, scheitern alle Garmin-Schritte gleich: einmal merken, die übrigen
+  // Garmin-Schritte überspringen und mit Withings weitermachen, statt sieben gleiche Fehler zu sammeln.
+  const step = async (label, fn, src = 'garmin') => {
+    if (src === 'garmin' && garminDown) return;
+    try { await fn(); } catch (e) {
+      const c = e && e.code;
+      if (c === 'unauthorized' || c === 'garmin_not_configured') throw e;
+      if (c === 'garmin_key_invalid' || c === 'garmin_token_unavailable' || c === 'garmin_token_failed') garminDown = e;
+      firstErr = firstErr || e;
+      const m = explainHealth(e);
+      if (!notes.some((x) => x.endsWith(m))) notes.push(label + ': ' + m);
+    }
+  };
   const prog = (t) => setStatus({ healthProgress: t });
   try {
     // 1) Tageswerte (Schritte, Puls, Stress, Body Battery, Kalorien, Atmung)
@@ -227,7 +242,7 @@ async function doSync({ full = false } = {}) {
         if (Object.keys(o).length) put(d, { wi: { ...((days[d] && days[d].wi) || {}), ...o, t: new Date(g.date * 1000).toISOString() } });
       }
       prog('Withings');
-    });
+    }, 'withings');
 
     // EKG der Waage (Body Scan): Ergebnis laut Withings, Puls, Intervalle; beim ersten Mal 2 Jahre zurück
     await step('Withings EKG', async () => {
@@ -250,7 +265,7 @@ async function doSync({ full = false } = {}) {
       for (const [d, e] of Object.entries(E)) put(d, { wi: { ...((days[d] && days[d].wi) || {}), ecg: e } });
       ecgDone = { at: Date.now(), n: Object.keys(E).length, iv: r && r.note ? 0 : 1 };
       prog('Withings EKG');
-    });
+    }, 'withings');
 
     if (!Object.keys(days).length && firstErr) throw new HealthError(firstErr.code || 'unknown', notes.join(' · '));
 

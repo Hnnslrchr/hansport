@@ -116,6 +116,8 @@ http.createServer(async (req, res) => {
     return sse([{ type: 'message_start', message: { id: 'm1' } }, { type: 'content_block_start', index: 0, content_block: { type: 'text', text: '' } }, { type: 'content_block_delta', index: 0, delta: { type: 'text_delta', text: 'Ich schaue nach. ' } }, { type: 'content_block_stop', index: 0 }, { type: 'content_block_start', index: 1, content_block: { type: 'tool_use', id: 'tu1', name: toolsOk ? 'zeitreihe' : 'fehlt', input: {} } }, { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '{"kennzahl":"hrv",' } }, { type: 'content_block_delta', index: 1, delta: { type: 'input_json_delta', partial_json: '"von":"2026-11-15","bis":"2026-11-22"}' } }, { type: 'content_block_stop', index: 1 }, { type: 'message_delta', delta: { stop_reason: 'tool_use' } }, { type: 'message_stop' }]);
   }
   if (p === '/personalapitoken-service/personal-api/personal-api-key/token') {
+    // Schlüssel 'boom-500' prüft die Störung bei Garmin (HTTP 500), jeder andere falsche Schlüssel die Ablehnung
+    if (req.headers.authorization === 'ApiKey boom-500') return json({ error: 'internal' }, 500);
     if (req.headers.authorization !== 'ApiKey test-key') return json({ error: 'bad key' }, 401);
     res.writeHead(200, { 'content-type': 'text/plain' }); return res.end(TOKEN);
   }
