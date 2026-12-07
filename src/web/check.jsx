@@ -53,7 +53,10 @@ export function Check() {
   useEffect(() => { live.current = true; run(); return () => { live.current = false; }; }, []);
 
   const H = healthDays();
-  const lastDay = H.list.length ? H.list[H.list.length - 1] : null;
+  // Ein Tag kann angelegt sein, ohne dass Garmin Werte geliefert hat – sonst stünde hier „heute“,
+  // während seit Tagen nichts ankommt. Zählt nur, was wirklich einen Messwert trägt.
+  const hasVals = (r) => r && (r.hrv != null || r.rhr != null || r.resp != null || r.slMin != null || r.slScore != null || r.akcal != null || r.vo2 != null || (r.g && Object.keys(r.g).length) || (r.sl && Object.keys(r.sl).length));
+  const lastDay = H.list.filter(hasVals).slice(-1)[0] || null;
   const lastDayMs = lastDay ? new Date(lastDay.date + 'T12:00:00').getTime() : 0;
   const lastW = H.list.slice().reverse().find((r) => r.wi && r.wi.weight != null);
   const lastWMs = lastW ? new Date(lastW.date + 'T12:00:00').getTime() : 0;
