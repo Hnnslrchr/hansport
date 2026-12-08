@@ -476,7 +476,7 @@ html.intro-on, html.intro-on body { background: #000; }
 .ck-big { display: flex; flex-direction: column; margin-top: 14px; }
 .ck-big b { font-size: 96px; line-height: .92; font-weight: 650; letter-spacing: -.045em; font-variant-numeric: tabular-nums; }
 .ck-big b small { font-size: 34px; font-weight: 600; letter-spacing: -.02em; margin-left: 6px; color: var(--ink-2); }
-.ck-big span { margin-top: 8px; font-size: var(--fs-sub); color: var(--ink-2); }
+.ck-big > span { margin-top: 8px; font-size: var(--fs-sub); color: var(--ink-2); }
 .ck-head { margin: 22px 0 0; font-size: 22px; line-height: 28px; font-weight: 650; letter-spacing: -.016em; }
 .ck-h3 { margin: 10px 0 0; font-size: 22px; line-height: 28px; font-weight: 650; letter-spacing: -.016em; }
 .ck-line { margin: 6px 0 0; font-size: var(--fs-body); line-height: 1.4; color: var(--ink); }
@@ -822,3 +822,80 @@ html.intro-on, html.intro-on body { background: #000; }
 .lk-find .pt { position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--lk-ctx); box-shadow: 0 0 0 2px var(--tile); }
 .lk-under { margin-top: 20px; }
 .lk-under .lk-card { margin: 8px 0 0; }
+
+/* ---------- Runde 15: Bewegung mit Bedeutung (src/ui/motion.jsx) ----------
+   Feder kritisch gedämpft, Response 0,42 s, als linear(). Ohne linear()-Unterstützung entfällt die
+   Animation und alles steht im Endzustand. Diagramme: Container .cm (wartet) → .cm.go (läuft). */
+:root { --sp: linear(0.000, 0.088, 0.260, 0.436, 0.587, 0.706, 0.795, 0.859, 0.905, 0.936, 0.957, 0.972, 0.981, 0.988, 0.992, 0.995, 0.997, 0.998, 0.999, 0.999, 1.000); }
+@keyframes a-grow { from { transform: scaleY(0); } }
+@keyframes a-growx { from { transform: scaleX(0); } }
+@keyframes a-wipe { from { clip-path: inset(-6px 100% -6px -6px); } to { clip-path: inset(-6px -6px -6px -6px); } }
+@keyframes a-fade { from { opacity: 0; } }
+@keyframes a-up { from { opacity: 0; transform: translateY(10px); } }
+@keyframes a-settle { from { opacity: 0; transform: translateY(8px) scale(.96); } }
+@keyframes a-card { from { opacity: 0; transform: scale(.97); } }
+@keyframes a-pop { 0% { transform: scale(0); } 70% { transform: scale(1.18); } 100% { transform: scale(1); } }
+@keyframes a-ring { 0% { transform: scale(1); opacity: 0; } 1% { opacity: .55; } 100% { transform: scale(3); opacity: 0; } }
+@keyframes a-slide { from { left: var(--from); } }
+@keyframes a-flash { 0% { box-shadow: 0 0 0 0 transparent; } 25% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--ink) 55%, transparent); } 100% { box-shadow: 0 0 0 2px transparent; } }
+@keyframes a-press { 0% { transform: scale(1); } 35% { transform: scale(.86); } 100% { transform: scale(1); } }
+.a-ring { opacity: 0; }
+.cm .a-grow, .cm .a-growx, .cm .a-wipe, .cm .a-fade, .cm .a-up, .cm .a-pop, .cm .a-ring, .cm .a-slide { animation-play-state: paused; animation-delay: var(--d, 0ms); animation-fill-mode: both; }
+.cm .a-grow { transform-box: fill-box; transform-origin: 50% 100%; animation-name: a-grow; animation-duration: 620ms; animation-timing-function: var(--sp); }
+.cm .a-grow.dn { transform-origin: 50% 0%; }
+.cm .a-growx { transform-origin: 0 50%; animation-name: a-growx; animation-duration: 560ms; animation-timing-function: var(--sp); }
+.cm .a-growx.l { transform-origin: 100% 50%; }
+.cm .a-wipe { animation-name: a-wipe; animation-duration: 760ms; animation-timing-function: cubic-bezier(.33, 0, .15, 1); }
+.cm .a-fade { animation-name: a-fade; animation-duration: 360ms; animation-timing-function: ease-out; }
+.cm .a-up { animation-name: a-up; animation-duration: 520ms; animation-timing-function: var(--sp); }
+.cm .a-pop { transform-box: fill-box; transform-origin: 50% 50%; animation-name: a-pop; animation-duration: 420ms; animation-timing-function: cubic-bezier(.3, .7, .4, 1); }
+.cm .a-ring { transform-box: fill-box; transform-origin: 50% 50%; animation-name: a-ring; animation-duration: 900ms; animation-timing-function: cubic-bezier(.2, .6, .3, 1); }
+.cm .a-slide { animation-name: a-slide; animation-duration: 700ms; animation-timing-function: var(--sp); }
+.cm.go .a-grow, .cm.go .a-growx, .cm.go .a-wipe, .cm.go .a-fade, .cm.go .a-up, .cm.go .a-pop, .cm.go .a-ring, .cm.go .a-slide { animation-play-state: running; }
+/* Heute beim Ankommen (M2): eigene Klassen, damit die Diagramme darin ihren eigenen Auslöser behalten */
+.ckm .r-up, .ckm .r-card, .ckm .r-settle, .ckm .r-wipe { animation-play-state: paused; animation-delay: var(--d, 0ms); animation-fill-mode: both; }
+.ckm .r-up { animation-name: a-up; animation-duration: 520ms; animation-timing-function: var(--sp); }
+.ckm .r-card { animation-name: a-card; animation-duration: 520ms; animation-timing-function: var(--sp); }
+.ckm .r-settle { animation-name: a-settle; animation-duration: 560ms; animation-timing-function: var(--sp); }
+.ckm .r-wipe { animation-name: a-wipe; animation-duration: 760ms; animation-timing-function: cubic-bezier(.33, 0, .15, 1); }
+.ckm.go .r-up, .ckm.go .r-card, .ckm.go .r-settle, .ckm.go .r-wipe { animation-play-state: running; }
+/* Rollende Ziffern (M6) */
+.rl { display: inline; }
+.rl-v { display: inline; }
+.rl-c { position: relative; display: inline-block; clip-path: inset(-.04em -2px); }
+.rl-g { visibility: hidden; }
+.rl-s { position: absolute; left: 0; top: 0; width: 100%; transition: transform 550ms var(--sp); }
+.rl-s.rm { transition: none; }
+.rl-s > span { display: block; height: 1lh; text-align: center; }
+.chg { animation: a-flash 1100ms ease-out; }
+.ck-sync.pr > span { animation: a-press 380ms ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .cm [class*="a-"], .ckm [class*="r-"] { animation: none !important; }
+  .rl-s { transition: none; }
+  .chg, .ck-sync.pr > span { animation: none; }
+}
+/* Scrollen auf Heute (M8): großer Gruß schrumpft in eine Kopfzeile, die Lichtkugel bewegt sich halb so schnell */
+.ck-mini { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6; height: 44px; margin-bottom: -44px; display: flex; align-items: center; justify-content: center; font-size: 17px; font-weight: 600; pointer-events: none; opacity: var(--ck-p, 0); background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%); box-shadow: 0 .5px 0 color-mix(in srgb, var(--ink) calc(var(--ck-p, 0) * 14%), transparent); }
+.ck-mini::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: env(safe-area-inset-top, 0px); background: inherit; -webkit-backdrop-filter: inherit; backdrop-filter: inherit; }
+.ck-mini span { transform: translateY(calc((1 - var(--ck-p, 0)) * 8px)); }
+.ck-h1row h1 { transform-origin: 0 50%; transform: scale(calc(1 - var(--ck-p, 0) * .12)); opacity: calc(1 - var(--ck-p, 0)); }
+.ck-dl { opacity: calc(1 - min(1, var(--ck-p, 0) * 2)); }
+.ck-orb { translate: 0 calc(min(var(--ck-y, 0), 500) * .5px); }
+@media (prefers-reduced-motion: reduce) { .ck-orb { translate: none; } }
+@media (prefers-reduced-transparency: reduce) { .ck-mini { background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; } }
+.cc-ring { fill: none; stroke: var(--c, var(--ink)); stroke-width: 2; }
+/* Runde 15: Zusammenhänge mit Bewegung */
+.lk-scale { position: relative; height: 34px; margin: 10px 6px 2px; }
+.lk-scale .tr { position: absolute; left: 0; right: 0; top: 8px; height: 2px; border-radius: 1px; background: var(--line); }
+.lk-scale .base { position: absolute; top: 2px; width: 1px; height: 14px; background: var(--ink-2); }
+.lk-scale span { position: absolute; top: 20px; transform: translateX(-50%); font-size: 11px; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lk-scale b { position: absolute; top: 1px; width: 16px; height: 16px; margin-left: -8px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 3px var(--tile); }
+.lk-day { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.lk-day b { font-size: var(--fs-body); font-weight: 650; }
+.lk-day span { font-size: 12px; color: var(--ink-2); }
+.lk-scrub { position: relative; }
+.lk-touch { position: absolute; left: 0; right: 0; top: 18px; bottom: 0; touch-action: pan-y; cursor: crosshair; }
+.lk-cur { stroke: var(--ink); stroke-width: 1.5; }
+.lk-range { display: block; margin: 2px 0 0; }
+.lk-range input { width: 100%; min-height: 44px; margin: 0; accent-color: var(--ink); }
+.rl-v span { margin: 0; padding: 0; font: inherit; color: inherit; letter-spacing: inherit; }

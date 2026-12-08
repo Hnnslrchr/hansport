@@ -155,7 +155,7 @@ function Vo2Row({ x, day, H }) {
         <b>{n0(x.v)}<small>ml/kg/min</small></b>
         {d == null || Math.abs(d) < 0.5 ? <span class="d">{pts.length > 1 ? 'unverändert seit ' + dayMon(first.date) : ''}</span> : <span class="d"><i class={d > 0 ? 'up' : 'dn'} />{n0(Math.abs(d))} seit {dayMon(first.date)}</span>}
       </span>
-      <StepLine pts={pts} fromLabel={first ? dayMon(first.date) : ''} best label={'VO2max seit ' + (first ? dayMon(first.date) : '') + ', zuletzt ' + n0(x.v)} />
+      <StepLine mk="hr-vo2" pts={pts} fromLabel={first ? dayMon(first.date) : ''} best label={'VO2max seit ' + (first ? dayMon(first.date) : '') + ', zuletzt ' + n0(x.v)} />
       <span class="ck-hf">{best ? <span>Bestwert {n0(best.v)} · {dayMon(best.date)}</span> : null}{pts.length ? <span>{pts.length} {pts.length === 1 ? 'Messung' : 'Messungen'}</span> : null}</span>
     </button>
   );
@@ -167,20 +167,20 @@ function bodyChart(k, H, x, day, v) {
   if (k === 'slScore' || k === 'sleep') {
     const nights = nightsOf(H, end, 7);
     const need = (x.r && x.r.need) || null;
-    return <StageBars nights={nights} need={need} label={'Schlafphasen der letzten 7 Nächte, zuletzt ' + hmm(nights[nights.length - 1].total || 0) + ' Stunden'} />;
+    return <StageBars mk="hr-sleep" nights={nights} need={need} label={'Schlafphasen der letzten 7 Nächte, zuletzt ' + hmm(nights[nights.length - 1].total || 0) + ' Stunden'} />;
   }
-  if (k === 'bb') return <RangeBars items={bbRange(H, end, 7)} label="Body Battery der letzten 7 Tage, je Tag von Tief bis Hoch mit dem Wert beim Aufwachen" />;
+  if (k === 'bb') return <RangeBars mk="hr-bb" items={bbRange(H, end, 7)} label="Body Battery der letzten 7 Tage, je Tag von Tief bis Hoch mit dem Wert beim Aufwachen" />;
   if (k === 'stress') {
     const items = stressShare(H, end, 7);
-    if (items.some((i) => i.parts)) return <ShareBars items={items} label="Anteil der Stressstufen je Tag der letzten 7 Tage" />;
+    if (items.some((i) => i.parts)) return <ShareBars mk="hr-stress" items={items} label="Anteil der Stressstufen je Tag der letzten 7 Tage" />;
   }
   if (k === 'steps' || k === 'akcal' || k === 'stress') {
     const items = colsOf(H, end, k, 7);
     const goal = k === 'steps' ? (x.r && x.r.g && x.r.g.stepsGoal) || null : null;
-    return <GoalCols items={items} goal={goal} avg={goal ? null : avgOf(H, end, k, 28)} fmt={(q) => M[k].fmt(q)} label={M[k].label + ' der letzten 7 Tage'} />;
+    return <GoalCols mk={'hr-' + k} items={items} goal={goal} avg={goal ? null : avgOf(H, end, k, 28)} fmt={(q) => M[k].fmt(q)} label={M[k].label + ' der letzten 7 Tage'} />;
   }
   const n = k === 'vo2' ? 28 : 14;
-  return <BandLine pts={colsOf(H, end, k, n)} band={t0Band(H, end, k)} fmt={(q) => M[k].fmt(q)} unit={v.unit} label={M[k].label + ' der letzten ' + n + ' Tage' + (t0Band(H, end, k) ? ' mit deinem Normalbereich' : '')} />;
+  return <BandLine mk={'hr-' + k} pts={colsOf(H, end, k, n)} band={t0Band(H, end, k)} fmt={(q) => M[k].fmt(q)} unit={v.unit} label={M[k].label + ' der letzten ' + n + ' Tage' + (t0Band(H, end, k) ? ' mit deinem Normalbereich' : '')} />;
 }
 const t0Band = (H, end, k) => { const l = latest(H.list, k, end); return l && M[k].normal ? M[k].normal(l.r) : null; };
 
@@ -205,7 +205,7 @@ export function FormCard({ H, day }) {
         <span><b>{n0(r.ctl)}</b><em>Fitness{dC != null ? ' · ' + sgn0(dC) : ''}</em></span>
         <span><b>{n0(r.atl)}</b><em>Ermüdung</em></span>
       </span>
-      <PmcChart pts={pts} label={'Fitness, Ermüdung und Form der letzten 14 Tage; heute Form ' + sgn0(r.tsb)} />
+      <PmcChart mk="pmc" pts={pts} label={'Fitness, Ermüdung und Form der letzten 14 Tage; heute Form ' + sgn0(r.tsb)} />
       <span class="ck-sub">{formSay(r.tsb, dF)}</span>
     </button>
   );
@@ -225,7 +225,7 @@ export function WeekCard({ w }) {
     <button type="button" class="ck-card wide glow g-akt" onClick={() => push('reviews')} aria-label={'Diese Woche ' + durHM(w.A.time) + ' ' + durU(w.A.time) + ', zu den Rückblicken'}>
       <span class="ck-tn">Diese Woche · Mo–So</span>
       <span class="ck-row3 one"><span><b>{durHM(w.A.time)}<small>{durU(w.A.time)}</small></b><em>{w.avg ? 'Ø der 4 Wochen davor ' + durHM(w.avg.time) + NB + durU(w.avg.time) + (dT != null ? ' · ' + (dT >= 0 ? '+' : '−') + durHM(Math.abs(dT)) + NB + durU(Math.abs(dT)) : '') : 'noch kein Schnitt'}</em></span></span>
-      <GoalCols items={items} prev={prev} avg={avgDay && avgDay > 0 ? avgDay : null} fmt={(v) => hmm(v)} label="Trainingszeit je Tag dieser Woche im Vergleich zur Vorwoche" />
+      <GoalCols mk="week" items={items} prev={prev} avg={avgDay && avgDay > 0 ? avgDay : null} fmt={(v) => hmm(v)} label="Trainingszeit je Tag dieser Woche im Vergleich zur Vorwoche" />
       <span class="ck-row3 sm">
         <span><b>{km(w.A.dist)}<small>km</small></b><em>{w.avg ? 'Ø ' + km(w.avg.dist) + NB + 'km' : '–'}</em></span>
         <span><b>{hmFmt(w.A.gain)}<small>Hm</small></b><em>{w.avg ? 'Ø ' + hmFmt(w.avg.gain) + NB + 'Hm' : '–'}</em></span>
@@ -341,8 +341,8 @@ export function BodyCard({ H, day }) {
             {w.tNow != null ? <span>Trend {n1(w.tNow)} kg{w.rate ? ' · ' + (w.rate > 0 ? '+' : '−') + n1(Math.abs(w.rate)) + ' kg/Woche' : ''}</span> : null}
           </div>
         </div>
-        {w.goal != null ? <Bullet start={w.start.v} value={w.tNow != null ? w.tNow : w.last.v} goal={w.goal} startLabel={dayMon(w.start.date)} /> : null}
-        <WeightChart pts={w.pts} trend={w.trend} goal={w.goal} from={dayMon(w.from.date)} label={'Gewicht seit ' + dayMon(w.from.date) + ' mit Trendlinie' + (w.goal != null ? ' und Ziellinie' : '')} />
+        {w.goal != null ? <Bullet mk="weight-bul" start={w.start.v} value={w.tNow != null ? w.tNow : w.last.v} goal={w.goal} startLabel={dayMon(w.start.date)} /> : null}
+        <WeightChart mk="weight" pts={w.pts} trend={w.trend} goal={w.goal} from={dayMon(w.from.date)} label={'Gewicht seit ' + dayMon(w.from.date) + ' mit Trendlinie' + (w.goal != null ? ' und Ziellinie' : '')} />
         <p class="ck-line s">
           {w.d30 != null ? (Math.abs(w.d30) < 0.05 ? 'In 30 Tagen unverändert. ' : (w.d30 > 0 ? '+' : '−') + n1(Math.abs(w.d30)) + ' kg in 30 Tagen. ') : ''}
           {w.goal == null ? 'Ohne Zielgewicht zeigt die Karte nur den Trend; du kannst es in der Kennzahl Gewicht setzen.' : eta ? 'Bei diesem Tempo wäre das Ziel etwa im ' + eta + ' erreicht – eine Hochrechnung, kein Versprechen.' : w.rate && Math.abs(w.rate) >= 0.05 ? 'Der Trend zeigt gerade nicht zum Ziel.' : 'Das Gewicht steht gerade still.'}

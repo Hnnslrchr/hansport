@@ -6,6 +6,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { useData, useStatus } from './common.jsx';
 import HansportLogo from '../ui/HansportLogo.jsx';
 import { Why, Spot } from './links.jsx';
+import { useArrive, useChanged, Roll } from '../ui/motion.jsx';
 import { Ico, usePullToRefresh, PtrIndicator } from '../ui/hp.jsx';
 import { Sheet } from '../ui/kit.jsx';
 import { MapView } from '../ui/map.jsx';
@@ -136,17 +137,44 @@ export function Cockpit() {
   const lastTitle = trained ? 'Heute trainiert' : 'Letzte Aktivität';
   const eveFirst = mode === 'abend' && trained;
   const last = <LastSection d={d} title={lastTitle} a={lastAct} today={today} detail={detail} />;
+  // Ankommen (Runde 15): einmal je Sitzung, Reihenfolge über --d an den Elementen
+  const arrive = useArrive('ck-heute', scroller).replace('cm', 'ckm');
+  // Nach dem Abgleich schließt sich die Blende mit einem kurzen Druck
+  const wasBusy = useRef(false);
+  const [pressed, setPressed] = useState(false);
+  useEffect(() => {
+    if (wasBusy.current && !busy) { setPressed(true); const t = setTimeout(() => setPressed(false), 420); wasBusy.current = busy; return () => clearTimeout(t); }
+    wasBusy.current = busy;
+  }, [busy]);
+  // Scrollen: Fortschritt für den großen Gruß (0–1) und die Tiefe der Lichtkugel als CSS-Variablen
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el) return;
+    let raf = 0, lastP = -1, lastY = -1;
+    const upd = () => {
+      raf = 0;
+      const y = Math.max(0, el.scrollTop), p = Math.min(1, y / 60);
+      if (p !== lastP) { el.style.setProperty('--ck-p', p.toFixed(3)); lastP = p; }
+      const yy = Math.min(500, Math.round(y));
+      if (yy !== lastY) { el.style.setProperty('--ck-y', String(yy)); lastY = yy; }
+    };
+    const on = () => { if (!raf) raf = requestAnimationFrame(upd); };
+    el.addEventListener('scroll', on, { passive: true });
+    upd();
+    return () => { el.removeEventListener('scroll', on); if (raf) cancelAnimationFrame(raf); };
+  }, []);
   return (
-    <div class={'view root ck' + (detail ? ' det' : '')} ref={scroller}>
+    <div class={'view root ck' + (detail ? ' det' : '') + (arrive ? ' ' + arrive : '')} ref={scroller}>
       <PtrIndicator />
-      <div class="ck-title">
+      <div class="ck-mini" aria-hidden="true"><span>{GREET[mode]}</span></div>
+      <div class="ck-title r-up">
         <div class="ck-dl">
           <button type="button" class="ck-date" onClick={() => openSheet(() => <DaysSheet today={today} />, 'Frühere Tage')} aria-label={fmtLong(day) + ', frühere Tage und Berichte öffnen'}>{fmtLong(day)}</button>
           <span class="ck-stand">{busy ? 'Gleiche ab …' : stand ? 'Stand ' + clock(stand) : 'Noch nicht abgeglichen'}</span>
         </div>
         <div class="ck-h1row">
           <h1>{GREET[mode]}</h1>
-          <button type="button" class={'ck-sync' + (busy ? ' spin' : '')} aria-label="Alles abgleichen" onClick={refreshAll}><HansportLogo variant="mark" size={18} aria-hidden="true" /></button>
+          <button type="button" class={'ck-sync' + (busy ? ' spin' : '') + (pressed ? ' pr' : '')} aria-label="Alles abgleichen" onClick={refreshAll}><HansportLogo variant="mark" size={18} aria-hidden="true" /></button>
         </div>
         <div class="ck-segw">
           <div class="ck-seg" role="radiogroup" aria-label="Ansicht">
@@ -184,10 +212,10 @@ function HeroMorning({ F, H, day, detail, N }) {
   const r = H.map[day] || {};
   const wake = r.sl && r.sl.end;
   return (
-    <section class="ck-hero" data-m="hero" aria-label="Morgenbericht">
+    <section class="ck-hero r-card" style="--d:60ms" data-m="hero" aria-label="Morgenbericht">
       <Orb k="morning" />
       <div class="ck-kick"><Ico n="sun-light" />Morgenbericht{wake ? ' · ' + wake : ''}</div>
-      <div class="ck-big"><b>{F && F.score != null ? F.score : '–'}</b><span>{F && F.score != null ? 'Tagesform' : F && F.B ? 'Tagesform: keine Gesundheitswerte' : 'Tagesform: keine Daten'}</span></div>
+      <div class="ck-big"><b class="r-settle" style="--d:120ms">{F && F.score != null ? <Roll v={F.score} /> : '–'}</b><span>{F && F.score != null ? 'Tagesform' : F && F.B ? 'Tagesform: keine Gesundheitswerte' : 'Tagesform: keine Daten'}</span></div>
       {F ? <Fragment><h2 class="ck-head">{F.head}</h2><p class="ck-line">{F.line}{F.B ? ' Nur aus dem Training berechnet.' : ''}</p></Fragment> : <p class="ck-line">Sobald Garmin Schlaf, HRV und Ruhepuls liefert, steht hier deine Tagesform.</p>}
       <Spectrum value={F && F.score != null ? F.score : null} label={F && F.score != null ? 'Tagesform ' + F.score + ' von 100, ' + F.level.name : 'Tagesform ohne Wert'} />
       {detail ? <div class="ck-xtra">{F && F.R ? <Why R={F.R} H={H} day={day} /> : null}{N ? <p class="ck-line s"><Ico n="cutlery" cls="pre" />{nutriLine(N)}</p> : null}</div> : null}
@@ -200,7 +228,7 @@ function HeroDay({ F, ds, day, now, detail, H }) {
   const done = ds.acts.length > 0;
   const a = done ? ds.acts[ds.acts.length - 1] : null;
   return (
-    <section class="ck-hero" data-m="hero" aria-label="Tagesverlauf">
+    <section class="ck-hero r-card" style="--d:60ms" data-m="hero" aria-label="Tagesverlauf">
       <Orb k="day" />
       <div class="ck-kick"><Ico n="activity" />Tagesverlauf · {clock(now)}</div>
       {done ? (
@@ -212,7 +240,7 @@ function HeroDay({ F, ds, day, now, detail, H }) {
         </Fragment>
       ) : (
         <Fragment>
-          <div class="ck-big"><b>{F && F.score != null ? F.score : '–'}</b><span>Tagesform</span></div>
+          <div class="ck-big"><b class="r-settle" style="--d:120ms">{F && F.score != null ? <Roll v={F.score} /> : '–'}</b><span>Tagesform</span></div>
           <h2 class="ck-head">Training offen{F ? ' · ' + F.head.replace(/^Heute /, '') : ''}</h2>
           <p class="ck-line">{F ? F.line : 'Noch keine Empfehlung – es fehlen Gesundheits- und Trainingswerte.'}</p>
           <Spectrum value={F && F.score != null ? F.score : null} label={F && F.score != null ? 'Tagesform ' + F.score + ' von 100' : 'Tagesform ohne Wert'} />
@@ -227,7 +255,7 @@ function HeroDay({ F, ds, day, now, detail, H }) {
 function HeroEvening({ ds, H, day, now, detail }) {
   const v = dayVerdict(ds, H, day);
   return (
-    <section class="ck-hero eve" data-m="hero" aria-label="Tagesabschluss">
+    <section class="ck-hero eve r-card" style="--d:60ms" data-m="hero" aria-label="Tagesabschluss">
       <Orb k="evening" />
       <div class="ck-kick"><Ico n="half-moon" />Tagesabschluss · {clock(now)}</div>
       <h2 class="ck-say"><span>{v.a}</span><span class="b">{v.b}</span></h2>
@@ -250,7 +278,7 @@ function ReportLink({ kind, day }) {
 function NightCard({ H, day, detail }) {
   const p = sleepPlan(H, day);
   return (
-    <section class="ck-card night" data-m="night" aria-label="Heute Nacht">
+    <section class="ck-card night r-up" style="--d:140ms" data-m="night" aria-label="Heute Nacht">
       <Orb k="night" />
       <div class="ck-kick"><Ico n="half-moon" />Heute Nacht</div>
       <div class="ck-night">
@@ -266,7 +294,7 @@ function NightCard({ H, day, detail }) {
 function TomorrowCard({ ds, H, day }) {
   const o = outlook(dayVerdict(ds, H, day), H, day);
   return (
-    <section class="ck-card" data-m="tomorrow" aria-label="Morgen">
+    <section class="ck-card r-up" style="--d:200ms" data-m="tomorrow" aria-label="Morgen">
       <div class="ck-kick"><Ico n="sun-light" />Morgen</div>
       <h3 class="ck-h3">{o.t}</h3>
       <p class="ck-line s">{o.s}</p>
@@ -284,17 +312,18 @@ function HealthSection({ H, day, detail }) {
       <SecHead title="Gesundheit" onAll={() => setTab('health')} />
       {detail
         ? <div class="ck-rows">{items.map((x) => <HealthRow key={x.k} x={x} day={day} H={H} />)}</div>
-        : <div class="ck-grid">{items.map((x) => <HealthTile key={x.k} x={x} day={day} />)}</div>}
+        : <div class="ck-grid">{items.map((x, i) => <HealthTile key={x.k} x={x} day={day} i={i} />)}</div>}
     </div>
   );
 }
 
-function HealthTile({ x, day }) {
+function HealthTile({ x, day, i = 0 }) {
   const v = healthView(x, day);
+  const chg = useChanged(v.val);
   return (
-    <button type="button" class={'ck-tile glow ' + v.grp} onClick={() => push('metric', { k: v.mk })} aria-label={v.name + ' ' + v.val + ' ' + v.unit + (v.note ? ', ' + v.note : '') + ', Details'}>
+    <button type="button" class={'ck-tile glow r-up ' + v.grp + (chg ? ' chg' : '')} style={'--d:' + (300 + i * 45) + 'ms'} onClick={() => push('metric', { k: v.mk })} aria-label={v.name + ' ' + v.val + ' ' + v.unit + (v.note ? ', ' + v.note : '') + ', Details'}>
       <span class="ck-tn"><Ico n={v.icon} />{v.name}</span>
-      <span class="ck-tv"><b>{v.val}{v.unit ? <small>{v.unit}</small> : null}</b>{v.note ? <em class={v.stale ? 'warn' : ''}>{v.note}</em> : null}</span>
+      <span class="ck-tv"><b><Roll v={v.val} />{v.unit ? <small>{v.unit}</small> : null}</b>{v.note ? <em class={v.stale ? 'warn' : ''}>{v.note}</em> : null}</span>
     </button>
   );
 }
@@ -315,15 +344,15 @@ function TrainingSection({ d, H, day, w, detail }) {
         </div>
       ) : (
         <div class="ck-grid two">
-          <button type="button" class="ck-tile tall glow g-trn" onClick={() => push('metric', { k: 'tsb' })} aria-label={'Form ' + (f ? n0(f.v) + ', ' + formWord(f.v) : 'keine Daten') + ', Details'}>
+          <button type="button" class="ck-tile tall glow g-trn r-up" style="--d:480ms" onClick={() => push('metric', { k: 'tsb' })} aria-label={'Form ' + (f ? n0(f.v) + ', ' + formWord(f.v) : 'keine Daten') + ', Details'}>
             <span class="ck-tn">Form · 14 Tage</span>
-            <b class="ck-mid">{f ? sgn0(f.v) : '–'}</b>
+            <b class="ck-mid">{f ? <Roll v={sgn0(f.v)} /> : '–'}</b>
             <span class="ck-sub">{f ? formWord(f.v) : 'keine Daten'}</span>
             <FormSpark pts={pts} />
           </button>
-          <button type="button" class="ck-tile tall glow g-akt" onClick={() => push('reviews')} aria-label={'Diese Woche ' + durHM(w.A.time) + ' ' + durU(w.A.time) + (w.avg ? ', Durchschnitt ' + durHM(w.avg.time) + ' ' + durU(w.avg.time) : '') + ', zu den Rückblicken'}>
+          <button type="button" class="ck-tile tall glow g-akt r-up" style="--d:525ms" onClick={() => push('reviews')} aria-label={'Diese Woche ' + durHM(w.A.time) + ' ' + durU(w.A.time) + (w.avg ? ', Durchschnitt ' + durHM(w.avg.time) + ' ' + durU(w.avg.time) : '') + ', zu den Rückblicken'}>
             <span class="ck-tn">Diese Woche</span>
-            <b class="ck-mid">{durHM(w.A.time)}<small>{durU(w.A.time)}</small></b>
+            <b class="ck-mid"><Roll v={durHM(w.A.time)} /><small>{durU(w.A.time)}</small></b>
             <span class="ck-sub">{w.avg ? 'von Ø ' + durHM(w.avg.time) + NB + durU(w.avg.time) : 'noch kein Schnitt'}</span>
             <span class="ck-bar" aria-hidden="true"><i style={{ width: Math.min(100, w.avg ? (w.A.time / w.avg.time) * 100 : 0) + '%' }} /></span>
             <span class="ck-sub s">{w.A.count ? km(w.A.dist) + NB + 'km · ' + hmFmt(w.A.gain) + NB + 'Hm · ' + w.A.count + '×' : 'Noch keine Einheit'}</span>
@@ -344,7 +373,7 @@ function FormSpark({ pts }) {
   area = dd + `L${X(last)},${Y(0)}L${X(first)},${Y(0)}Z`;
   return (
     <svg class="ck-spark" viewBox={`0 0 ${W} ${Hh}`} preserveAspectRatio="none" aria-hidden="true">
-      <path d={area} class="a" /><line x1="0" x2={W} y1={Y(0)} y2={Y(0)} class="z" /><path d={dd} class="l" />
+      <path d={area} class="a r-wipe" style="--d:600ms" /><line x1="0" x2={W} y1={Y(0)} y2={Y(0)} class="z" /><path d={dd} class="l r-wipe" style="--d:560ms" />
     </svg>
   );
 }
@@ -378,7 +407,7 @@ function LastSection({ d, title, a, today, detail }) {
   }
   const [m1, m2] = listMetrics(a, S.perf[a.id], S.strength[a.id]);
   return (
-    <div data-m="last">
+    <div data-m="last" class="r-up" style="--d:600ms">
       <SecHead title={title} />
       <button type="button" class="ck-last" onClick={() => push('activity', { id: a.id })} aria-label={title + ': ' + a.name + ', ' + when}>
         <span class="ck-prev">{pts && pts.length > 1 ? <MapView still pad={8} maxFit={14} height="88px" fit={[pts]} fitKey={a.id} lines={[{ pts, color: 'var(--c-akt)', width: 2.6 }]} markers={[]} label={'Kartenvorschau ' + a.name} attr={false} /> : <Ico n={actIcon(a)} />}</span>
