@@ -138,14 +138,15 @@ export function Cockpit() {
   return (
     <div class={'view root ck' + (detail ? ' det' : '')} ref={scroller}>
       <PtrIndicator />
-      <div class="ck-top">
-        <HansportLogo variant="icon" size={34} title="hansport" class="ck-icon" />
-        <span class="ck-stand">{busy ? 'Gleiche ab …' : stand ? 'Stand ' + clock(stand) : 'Noch nicht abgeglichen'}</span>
-        <button type="button" class={'hp-round' + (busy ? ' spin' : '')} aria-label="Alles abgleichen" onClick={refreshAll}><Ico n="refresh-double" /></button>
-      </div>
       <div class="ck-title">
-        <button type="button" class="ck-date" onClick={() => openSheet(() => <DaysSheet today={today} />, 'Frühere Tage')} aria-label={fmtLong(day) + ', frühere Tage und Berichte öffnen'}>{fmtLong(day)}</button>
-        <h1>{GREET[mode]}</h1>
+        <div class="ck-dl">
+          <button type="button" class="ck-date" onClick={() => openSheet(() => <DaysSheet today={today} />, 'Frühere Tage')} aria-label={fmtLong(day) + ', frühere Tage und Berichte öffnen'}>{fmtLong(day)}</button>
+          <span class="ck-stand">{busy ? 'Gleiche ab …' : stand ? 'Stand ' + clock(stand) : 'Noch nicht abgeglichen'}</span>
+        </div>
+        <div class="ck-h1row">
+          <h1>{GREET[mode]}</h1>
+          <button type="button" class={'ck-sync' + (busy ? ' spin' : '')} aria-label="Alles abgleichen" onClick={refreshAll}><HansportLogo variant="mark" size={18} aria-hidden="true" /></button>
+        </div>
         <div class="ck-segw">
           <div class="ck-seg" role="radiogroup" aria-label="Ansicht">
             <button type="button" role="radio" aria-checked={String(!detail)} aria-label="Kompaktansicht" class={!detail ? 'on' : ''} onClick={() => pick('kompakt')}><span>Kompakt</span></button>

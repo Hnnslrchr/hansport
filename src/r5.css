@@ -442,13 +442,21 @@ html.intro-on, html.intro-on body { background: #000; }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --warn-ink: #FFB340; --ck-indigo: #A7ABFF; } }
 :root[data-theme="dark"] { --warn-ink: #FFB340; --ck-indigo: #A7ABFF; }
 .ck { padding-bottom: 120px; }
-.ck-top { display: flex; align-items: center; gap: 10px; padding: 6px var(--ck-page) 0; min-height: 52px; }
-.ck-top > :first-child { flex: 1; }
-/* Runde 12: App-Icon „Silber“ als Kachel statt Zeichen und Schriftzug – wie ein Profilbild links oben */
-.ck-top > .ck-icon { flex: 0 0 auto; margin-right: auto; border-radius: 8px; }
-.ck-top > .ck-icon svg { display: block; }
+/* Runde 13: keine Kopfleiste mehr. Der Stand steht in der Datumszeile, der Abgleich neben dem Gruß –
+   als Blende (das Zeichen), sichtbar 34 pt, Tippfläche 44 pt. */
+.ck-dl { display: flex; flex-wrap: wrap; align-items: center; column-gap: 6px; }
+.ck-dl .ck-stand { font-size: var(--fs-sub); margin: -6px 0 -10px; }
+.ck-dl .ck-stand::before { content: '· '; }
+.ck-h1row { display: flex; align-items: center; gap: 12px; }
+.ck-h1row h1 { flex: 1; min-width: 0; }
+.ck-sync { position: relative; flex: none; width: 44px; height: 44px; margin: -2px -5px -2px 0; padding: 0; border: 0; background: none; color: var(--ink); display: grid; place-items: center; transition: transform 420ms var(--spring); }
+.ck-sync::before { content: ''; position: absolute; inset: 5px; border-radius: 50%; background: var(--surface); border: 1px solid var(--line); }
+.ck-sync > span { position: relative; }
+.ck-sync:active { transform: scale(.94); transition-duration: 90ms; }
+.ck-sync.spin > span { animation: hp-rot 1.4s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .ck-sync.spin > span { animation: none; opacity: .45; } .ck-sync:active { transform: none; opacity: .7; } }
 .ck-stand { font-size: var(--fs-foot); color: var(--ink-2); font-variant-numeric: tabular-nums; }
-.ck-title { padding: 10px var(--ck-page) 0; }
+.ck-title { padding: 18px var(--ck-page) 0; }
 .ck-date { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 -10px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sub); color: var(--ink-2); }
 .ck-title h1 { margin: 0; font-size: 34px; line-height: 41px; font-weight: 650; letter-spacing: -.022em; color: var(--ink); }
 .ck-pad { margin: 12px var(--ck-page) 0; }

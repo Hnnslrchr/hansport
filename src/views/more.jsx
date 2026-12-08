@@ -536,7 +536,7 @@ export function ShareMap() {
 }
 
 // ---------- Kurzanleitung ----------
-export const APP_VERSION = 'Runde 12 · 8. Dez. 2026';
+export const APP_VERSION = 'Runde 13 · 8. Dez. 2026';
 export function Guide() {
   return (
     <div class="view">
