@@ -139,7 +139,7 @@ export function Cockpit() {
     <div class={'view root ck' + (detail ? ' det' : '')} ref={scroller}>
       <PtrIndicator />
       <div class="ck-top">
-        <HansportLogo size={20} title="hansport" />
+        <HansportLogo variant="icon" size={34} title="hansport" class="ck-icon" />
         <span class="ck-stand">{busy ? 'Gleiche ab …' : stand ? 'Stand ' + clock(stand) : 'Noch nicht abgeglichen'}</span>
         <button type="button" class={'hp-round' + (busy ? ' spin' : '')} aria-label="Alles abgleichen" onClick={refreshAll}><Ico n="refresh-double" /></button>
       </div>

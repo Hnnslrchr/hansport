@@ -444,6 +444,9 @@ html.intro-on, html.intro-on body { background: #000; }
 .ck { padding-bottom: 120px; }
 .ck-top { display: flex; align-items: center; gap: 10px; padding: 6px var(--ck-page) 0; min-height: 52px; }
 .ck-top > :first-child { flex: 1; }
+/* Runde 12: App-Icon „Silber“ als Kachel statt Zeichen und Schriftzug – wie ein Profilbild links oben */
+.ck-top > .ck-icon { flex: 0 0 auto; margin-right: auto; border-radius: 8px; }
+.ck-top > .ck-icon svg { display: block; }
 .ck-stand { font-size: var(--fs-foot); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .ck-title { padding: 10px var(--ck-page) 0; }
 .ck-date { display: inline-flex; align-items: center; min-height: 44px; margin: -6px 0 -10px; padding: 0; border: 0; background: none; font: inherit; font-size: var(--fs-sub); color: var(--ink-2); }
