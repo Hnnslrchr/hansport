@@ -747,3 +747,78 @@ html.intro-on, html.intro-on body { background: #000; }
 .ck-wfat b { font-size: 22px; font-weight: 650; letter-spacing: -.016em; font-variant-numeric: tabular-nums; }
 .ck-wfat b small { font-size: var(--fs-foot); font-weight: 500; margin-left: 2px; color: var(--ink-2); }
 .ck-wfat em { font-style: normal; margin-left: auto; font-size: var(--fs-foot); color: var(--ink-2); }
+
+/* ---------- Runde 14: Zusammenhänge (src/views/links.jsx) ---------- */
+:root { --lk-ctx: color-mix(in oklab, var(--ink) 30%, var(--tile)); }
+.lk-tn { display: inline-block; flex: none; width: 8px; height: 8px; margin-right: 6px; vertical-align: 0; }
+.lk-tn.gut { border-radius: 50%; background: var(--c-erh); }
+.lk-tn.schlecht { background: var(--warn-ink); transform: rotate(45deg) scale(.86); }
+.lk-tn.neutral { border-radius: 50%; border: 1.5px solid var(--ink-2); box-sizing: border-box; }
+.lk-why { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.lk-wh { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.lk-wh b { font-size: var(--fs-body); font-weight: 650; }
+.lk-wh span, .lk-wgn { font-size: var(--fs-foot); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.lk-wg { margin-top: 12px; }
+.lk-wgn { display: flex; justify-content: space-between; padding-bottom: 2px; }
+.lk-wr { display: grid; grid-template-columns: minmax(0, 1fr) 96px 30px; gap: 10px; align-items: center; padding: 5px 0; }
+.lk-wr .t { display: flex; flex-direction: column; min-width: 0; }
+.lk-wr .t b { font-size: var(--fs-sub); font-weight: 600; }
+.lk-wr .t span { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.lk-wr .bar { position: relative; height: 20px; }
+.lk-wr .bar::before { content: ''; position: absolute; left: 50%; top: 0; bottom: 0; width: 1px; background: var(--line); }
+.lk-wr .bar i { position: absolute; top: 4px; height: 12px; min-width: 3px; }
+.lk-wr .bar i.pos { left: 50%; border-radius: 0 4px 4px 0; }
+.lk-wr .bar i.neg { right: 50%; border-radius: 4px 0 0 4px; background: var(--lk-ctx); }
+.lk-wr em { font-style: normal; font-size: var(--fs-sub); font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; }
+.lk-ws { display: flex; align-items: baseline; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+.lk-ws span { font-size: var(--fs-sub); font-weight: 600; }
+.lk-ws b { font-size: 34px; line-height: 1; font-weight: 650; letter-spacing: -.022em; }
+.lk-chain { margin-top: 16px; }
+.lk-step { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; }
+.lk-node { display: flex; flex-direction: column; gap: 2px; min-width: 0; padding: 10px 12px; border-radius: 14px; background: var(--inset); }
+.lk-node .w, .lk-node .v { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.lk-node b { font-size: var(--fs-body); font-weight: 650; }
+.lk-arrow { display: grid; place-items: center; height: 18px; color: var(--ink-2); }
+.lk-arrow .ico { width: 14px; height: 14px; }
+.lk-spot { display: block; width: calc(100% - 2 * var(--ck-page)); text-align: left; border: 0; font: inherit; padding: 16px 18px; }
+.lk-spot .ck-kick { display: flex; align-items: center; }
+.lk-sr { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.lk-sr > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.lk-sr b { font-size: var(--fs-body); font-weight: 650; }
+.lk-sr span { font-size: var(--fs-foot); color: var(--ink-2); }
+.lk-sr > .ico { width: 16px; height: 16px; color: var(--ink-2); flex: none; }
+.lk-spark { flex: none; display: block; }
+.lk .lk-sec { flex-direction: column; align-items: flex-start; gap: 2px; }
+.lk .lk-sec span { font-size: var(--fs-sub); color: var(--ink-2); }
+.lk-card { margin: 0 var(--ck-page) 10px; padding: 16px 18px; border-radius: 22px; background: var(--tile); }
+.lk-gt { margin-top: 12px; font-size: var(--fs-foot); color: var(--ink-2); }
+.lk-gt:first-child { margin-top: 0; }
+.lk-tr { display: grid; grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1.2fr); gap: 10px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); }
+.lk-tr b { font-size: var(--fs-sub); font-weight: 600; }
+.lk-tr .d { display: flex; flex-direction: column; align-items: flex-end; font-variant-numeric: tabular-nums; }
+.lk-tr .d span:first-child { font-size: var(--fs-foot); font-weight: 600; }
+.lk-tr .d .v { font-size: 12px; color: var(--ink-2); }
+.lk-say { margin-top: 12px; font-size: var(--fs-sub); }
+.lk-pn { margin-bottom: 10px; }
+.lk-pn .h { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.lk-pn .h b { font-size: var(--fs-foot); font-weight: 600; }
+.lk-pn .h span { font-size: 12px; color: var(--ink-2); text-align: right; }
+.lk-pn svg { display: block; width: 100%; height: auto; margin-top: 4px; overflow: visible; }
+.lk-hard { fill: var(--ink); opacity: .07; }
+.lk-ax { stroke: var(--line); stroke-width: 1; }
+.lk-tx { font-size: 10px; fill: var(--ink-2); font-family: inherit; }
+.lk-xa { display: flex; justify-content: space-between; padding-right: 9%; font-size: 12px; color: var(--ink-2); }
+.lk-xa b { color: var(--ink); font-weight: 600; }
+.lk-leg { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--ink-2); }
+.lk-leg i { width: 14px; height: 12px; border-radius: 2px; background: var(--ink); opacity: .1; }
+.lk-find { display: flex; flex-direction: column; gap: 8px; }
+.lk-find .q, .lk-find .c { font-size: 12px; line-height: 16px; color: var(--ink-2); }
+.lk-find .a { font-size: var(--fs-body); line-height: 1.35; font-weight: 650; }
+.lk-find .gr { display: grid; grid-template-columns: 112px minmax(0, 1fr) 58px; gap: 8px; align-items: center; font-size: 12px; line-height: 15px; color: var(--ink-2); }
+.lk-find .gr b { text-align: right; font-size: var(--fs-foot); color: var(--ink); font-variant-numeric: tabular-nums; }
+.lk-find .ax { position: relative; height: 14px; }
+.lk-find .ax::before { content: ''; position: absolute; left: 0; right: 0; top: 6.5px; height: 1px; background: var(--line); }
+.lk-find .rg { position: absolute; top: 4px; height: 6px; border-radius: 3px; background: var(--lk-ctx); opacity: .4; }
+.lk-find .pt { position: absolute; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--lk-ctx); box-shadow: 0 0 0 2px var(--tile); }
+.lk-under { margin-top: 20px; }
+.lk-under .lk-card { margin: 8px 0 0; }

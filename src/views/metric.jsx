@@ -1,4 +1,5 @@
 // Detailansicht je Kennzahl: passender Graph, Zeitraum, Einordnung, Erklärung.
+import { FindingFor } from './links.jsx';
 import { h, Fragment } from 'preact';
 import { useMemo, useState } from 'preact/hooks';
 import { Ico, srcName } from '../ui/hp.jsx';
@@ -353,6 +354,7 @@ export function MetricView({ k }) {
       <div class={'md-body ' + gcls(k)}>
         <div class="md-head"><span class="md-ic"><Ico n={m.icon || 'activity'} /></span><span class="lbl2">{k === 'ctl' || k === 'atl' || k === 'tsb' ? 'Fitness · Ermüdung · Form' : m.label}</span>{src ? <span class="md-src">{src}</span> : null}</div>
         {H.list.length ? <MetricDetail H={H} end={end} k={k} /> : <div class="empty2">Noch keine Gesundheitsdaten abgeglichen. Ziehe auf „Heute“ nach unten zum Abgleichen.</div>}
+        {H.list.length && (k === 'hrv' || k === 'rec' || k === 'weight') ? <FindingFor k={k} /> : null}
         {m.explain ? (
           <section class="md-info">
             <div class="lbl2">Was bedeutet das?</div>

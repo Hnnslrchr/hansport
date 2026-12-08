@@ -94,7 +94,7 @@ function Totals({ cur, prev, pr, m, sp, L, t }) {
       <Head icon={sp === 'all' ? 'activity' : sportIcon(sp)} label={(sp === 'all' ? 'Alle Sportarten' : sportLabel(sp)) + ' · ' + pr.name} />
       <div class="hp-row" style="align-items:flex-end">
         <div class="grow">{c.n ? <Big v={m === 'dist' ? km(v) : hShort(v)} u={unitM(m)} cls="xl" /> : <NoData text="noch keine Einheit" />}</div>
-        {dp != null ? <div class="kc-y"><b>{dp > 0 ? '+' : dp < 0 ? '−' : '±'}{Math.abs(dp)}{NB}%</b><span>zu {pr.cmp}</span></div> : pv === 0 && c.n ? <div class="kc-y"><span>{pr.cmp}: nichts</span></div> : null}
+        {dp != null ? <div class="kc-y"><b>{dp > 0 ? '+' : dp < 0 ? '−' : '±'}{Math.abs(dp)}{NB}%</b><span>zu {pr.cmp}</span></div> : pv === 0 && c.n ? <div class="kc-y"><span>{pr.cmp}: keine Einheit</span></div> : null}
       </div>
       <div class="stats two dash-st">
         {[

@@ -192,10 +192,17 @@ export function Coach() {
         <div class="coach-rdy"><ReadinessCard H={H} date={today} plan={plan} full /></div>
 
         {/* 2. Erkenntnisse */}
-        {ins.length ? (
+        {ins.length || H.list.length ? (
           <Fragment>
             <div class="hsec"><Ico n="sparks" />Erkenntnisse</div>
             <div class="ins-list">
+              {H.list.length ? (
+                <button type="button" class="t2 ins g-trn" onClick={() => push('links')}>
+                  <span class="ins-ic"><Ico n="stats-report" /></span>
+                  <span><b>Zusammenhänge</b><span class="sub2">Entwicklung, Verlauf im Zusammenhang und was deine Daten zeigen.</span></span>
+                  <Ico n="nav-arrow-right" />
+                </button>
+              ) : null}
               {(allIns ? ins : ins.slice(0, 3)).map((i) => (
                 <button type="button" class={'t2 ins g-' + (GROUP[i.k] || 'trn') + (i.sev >= 3 ? ' hi' : '')} onClick={() => push('metric', { k: i.k })}>
                   <span class="ins-ic"><Ico n={(M[i.k] || {}).icon || 'info-circle'} /></span>

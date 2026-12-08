@@ -43,7 +43,7 @@ function statusOf(H, k, today) {
   return { k, m, v: l.v, date: l.date, r: l.r, age, stale, range, rangeSrc, pos, bad, trend };
 }
 
-const POS = { low: 'darunter', in: 'im Bereich', high: 'darüber' };
+const POS = { low: 'unter Bereich', in: 'im Bereich', high: 'über Bereich' };
 const GL = ['rhr', 'hrv', 'resp', 'sleep', 'slScore', 'bb', 'stress', 'weight'];
 
 const GL_NAME = { resp: 'Atmung', sleep: 'Schlaf', slScore: 'Schlafscore', bb: 'Body Battery', weight: 'Gewicht' };
@@ -156,7 +156,9 @@ function Tile({ s, wide, children, sub }) {
     <button type="button" class={'t2 htile glow g-' + (GROUP[s.k] || 'trn') + (wide ? ' w2' : '') + (s.bad ? ' gl-hi' : '')} style={wide ? '--gx:100%;--gy:100%;--gs:55% 120%' : '--gx:100%;--gy:100%'} onClick={(e) => heroOpen(e.currentTarget, m.label + ', Details', () => push('metric', { k: s.k }))} aria-label={m.label + ', Details'}>
       <div class="t2-h"><Ico n={m.icon} /><span class="lb">{m.label}</span>{s.pos && !s.stale ? <span class={'pos ' + s.pos + (s.bad ? ' bad' : '')}>{POS[s.pos]}</span> : null}</div>
       <div class="hv"><span class="mid2">{m.fmt(s.v)}<small>{m.unit}</small></span>
-        {tr ? <span class="trd" title="gegenüber Ø der letzten 28 Tage">{tr.dir > 0 ? '↑' : tr.dir < 0 ? '↓' : '→'} {tr.d > 0 ? '+' : tr.d < 0 ? '−' : '±'}{m.fmt(Math.abs(tr.d))}</span> : null}</div>
+        {tr ? (/[1-9]/.test(m.fmt(Math.abs(tr.d)))
+          ? <span class="trd" title="gegenüber Ø der letzten 28 Tage">{tr.dir > 0 ? '↑' : tr.dir < 0 ? '↓' : '→'} {tr.d > 0 ? '+' : '−'}{m.fmt(Math.abs(tr.d))}</span>
+          : <span class="trd" title="gegenüber Ø der letzten 28 Tage">→ wie Ø</span>) : null}</div>
       {children ? <div class="t2-g">{children}</div> : null}
       <div class="sub2">{sub || lastMeas(s.date)}{tr ? ' · Ø 28 Tage ' + m.fmt(tr.mu) : ''}</div>
     </button>
@@ -372,7 +374,7 @@ export function Health() {
                   <div class="t2-h"><Ico n="clock" /><span class="lb">Einschlafzeit</span></div>
                   <div class="hv"><span class="mid2">{clk(mean(times))}</span></div>
                   <div class="t2-g"><SleepWindows H={H} today={today} avgStart={mean(times)} /></div>
-                  <div class="sub2">Ø 14 Nächte · schwankt ± {hmm(sd(times))}{NB}h</div>
+                  <div class="sub2">Ø 14 Nächte · {sd(times) < 1 ? 'kaum Schwankung' : 'schwankt ± ' + hmm(sd(times)) + NB + 'h'}</div>
                 </button>
               ) : null}
             </div>

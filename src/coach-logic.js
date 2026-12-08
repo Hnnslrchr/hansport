@@ -58,7 +58,7 @@ export function readiness(H, date) {
   }
   if (r.rhr != null && b.rhr && b.rhr[1]) { const z = (b.rhr[0] - r.rhr) / b.rhr[1]; parts.push({ k: 'rhr', val: n0(r.rhr) + ' bpm', base: `Basis ${n0(b.rhr[0])} ± ${n0(b.rhr[1])}`, formula: `60 + 20 × ${n1(z)}`, pts: clamp(60 + 20 * z), z, dTxt: sdTxt(-z) }); if (-z > 2) caps.push('Ruhepuls deutlich über deiner Basis (' + sdTxt(-z) + ')'); }
   const lr = loadRatio(H, x.date);
-  if (lr) { const q = lr.ratio; const pts = q <= 1 ? Math.min(90, 70 + 40 * (1 - q)) : clamp(70 - 80 * (q - 1)); parts.push({ k: 'load', val: 'Ø ' + n0(lr.acute) + ' zu ' + n0(lr.chronic), base: '7 zu 28 Tage',  formula: q <= 1 ? `70 + 40 × (1 − ${num(q, 2)})` : `70 − 80 × (${num(q, 2)} − 1)`, pts, ratio: q, dTxt: num(q, 2) }); }
+  if (lr) { const q = lr.ratio; const pts = q <= 1 ? Math.min(90, 70 + 40 * (1 - q)) : clamp(70 - 80 * (q - 1)); parts.push({ k: 'load', val: 'Ø ' + n0(lr.acute) + ' pro Tag in 7 Tagen', base: 'Ø 28 Tage ' + n0(lr.chronic),  formula: q <= 1 ? `70 + 40 × (1 − ${num(q, 2)})` : `70 − 80 × (${num(q, 2)} − 1)`, pts, ratio: q, dTxt: num(q, 2) }); }
   const bbw = r.g && r.g.bbWake;
   if (bbw != null) {
     const bz = b.bb && b.bb[1] ? (bbw - b.bb[0]) / b.bb[1] : null;

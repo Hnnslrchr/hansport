@@ -27,6 +27,7 @@ import { More, Goals, GearList, GearItem, Reviews, Review, Settings, DataView, S
 import { WEB } from './env.js';
 import { webBoot, Sources } from './web/views.jsx';
 import { Check } from './web/check.jsx';
+import { Links } from './views/links.jsx';
 import { Dashboard } from './views/dashboard.jsx';
 import { startAlign } from './ui/align.js';
 import { startIntro } from './ui/intro.js';
@@ -65,6 +66,7 @@ const VIEWS = {
   settings: () => <Settings />,
   sources: () => <Sources />,
   check: () => <Check />,
+  links: () => <Links />,
   data: () => <DataView />,
   share: () => <ShareMap />,
   guide: () => <Guide />,

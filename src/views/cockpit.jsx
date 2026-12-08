@@ -5,6 +5,7 @@ import { h, Fragment } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useData, useStatus } from './common.jsx';
 import HansportLogo from '../ui/HansportLogo.jsx';
+import { Why, Spot } from './links.jsx';
 import { Ico, usePullToRefresh, PtrIndicator } from '../ui/hp.jsx';
 import { Sheet } from '../ui/kit.jsx';
 import { MapView } from '../ui/map.jsx';
@@ -29,7 +30,7 @@ import {
   n0, sgn0, clock, fmtLong, kick, durHM, durU, minClock, modeAt, GREET,
   dayStats, weekStats, sleepPlan, dayVerdict, outlook, formOf, nutriOf, healthItems, healthView,
 } from './ck-data.js';
-import { FactorBars, nutriLine, LoadCompare, NightExtra, HealthRow, FormCard, WeekCard, ZoneCard, NutriCard, DayTimeline, BodyCard } from './cockpit-detail.jsx';
+import { nutriLine, LoadCompare, NightExtra, HealthRow, FormCard, WeekCard, ZoneCard, NutriCard, DayTimeline, BodyCard } from './cockpit-detail.jsx';
 
 // Ansicht gilt für die Sitzung: beim Kaltstart und an einem neuen Tag wieder kompakt
 let SESSION = { v: 'kompakt', date: null };
@@ -160,6 +161,7 @@ export function Cockpit() {
       {mode === 'morgen' ? <HeroMorning F={F} H={H} day={day} detail={detail} N={N} />
         : mode === 'tag' ? <HeroDay F={F} ds={ds} day={day} now={now} detail={detail} H={H} />
         : <HeroEvening ds={ds} H={H} day={day} now={now} detail={detail} />}
+      <Spot H={H} day={day} />
       {mode === 'abend' ? <NightCard H={H} day={day} detail={detail} /> : null}
       {mode === 'abend' ? <TomorrowCard ds={ds} H={H} day={day} /> : null}
       {detail && mode === 'abend' ? <div data-m="tl"><DayTimeline ds={ds} H={H} day={day} now={now} /></div> : null}
@@ -188,7 +190,7 @@ function HeroMorning({ F, H, day, detail, N }) {
       <div class="ck-big"><b>{F && F.score != null ? F.score : '–'}</b><span>{F && F.score != null ? 'Tagesform' : F && F.B ? 'Tagesform: keine Gesundheitswerte' : 'Tagesform: keine Daten'}</span></div>
       {F ? <Fragment><h2 class="ck-head">{F.head}</h2><p class="ck-line">{F.line}{F.B ? ' Nur aus dem Training berechnet.' : ''}</p></Fragment> : <p class="ck-line">Sobald Garmin Schlaf, HRV und Ruhepuls liefert, steht hier deine Tagesform.</p>}
       <Spectrum value={F && F.score != null ? F.score : null} label={F && F.score != null ? 'Tagesform ' + F.score + ' von 100, ' + F.level.name : 'Tagesform ohne Wert'} />
-      {detail ? <div class="ck-xtra">{F && F.R ? <FactorBars R={F.R} /> : null}{N ? <p class="ck-line s"><Ico n="cutlery" cls="pre" />{nutriLine(N)}</p> : null}</div> : null}
+      {detail ? <div class="ck-xtra">{F && F.R ? <Why R={F.R} H={H} day={day} /> : null}{N ? <p class="ck-line s"><Ico n="cutlery" cls="pre" />{nutriLine(N)}</p> : null}</div> : null}
       <ReportLink kind="morgen" day={day} />
     </section>
   );
@@ -214,7 +216,7 @@ function HeroDay({ F, ds, day, now, detail, H }) {
           <h2 class="ck-head">Training offen{F ? ' · ' + F.head.replace(/^Heute /, '') : ''}</h2>
           <p class="ck-line">{F ? F.line : 'Noch keine Empfehlung – es fehlen Gesundheits- und Trainingswerte.'}</p>
           <Spectrum value={F && F.score != null ? F.score : null} label={F && F.score != null ? 'Tagesform ' + F.score + ' von 100' : 'Tagesform ohne Wert'} />
-          {detail && F && F.R ? <div class="ck-xtra"><FactorBars R={F.R} /></div> : null}
+          {detail && F && F.R ? <div class="ck-xtra"><Why R={F.R} H={H} day={day} /></div> : null}
         </Fragment>
       )}
       <ReportLink kind="morgen" day={day} />
