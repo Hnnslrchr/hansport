@@ -49,20 +49,8 @@ button:disabled { opacity:.5; }
     <button id="go" type="submit">Anmelden</button>
     <div class="err" id="err" role="alert"></div>
   </form>
-  <div class="foot">Nur für dich. Die Sitzung bleibt auf diesem Gerät 180 Tage angemeldet.</div>
+  <div class="foot">Nur für dich. Die Sitzung bleibt auf diesem Gerät 60 Tage angemeldet.</div>
 </main>
-<script>
-const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
-f.addEventListener('submit', async (e) => {
-  e.preventDefault(); err.textContent = ''; go.disabled = true; go.textContent = 'Prüfe …';
-  try {
-    const r = await fetch('/api/login', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ password: document.getElementById('pw').value }), credentials: 'same-origin' });
-    const j = await r.json().catch(() => null);
-    if (r.ok) { location.replace('/'); return; }
-    err.textContent = (j && j.error && j.error.message) || 'Anmeldung fehlgeschlagen.';
-  } catch (x) { err.textContent = 'Keine Verbindung.'; }
-  go.disabled = false; go.textContent = 'Anmelden';
-});
-</script>
+<script src="/login.js"></script>
 </body>
 </html>
