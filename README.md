@@ -44,3 +44,12 @@ Tests (brauchen lokale Testdaten, die nicht im Repository liegen): `npm run test
 - GPS-Spuren, Gesundheitswerte und Fotos sind privat; ohne Sitzung liefert der Server nichts aus, auch keine Kartenausschnitte.
 - Schlüssel zu Garmin, Withings und Claude liegen nur als Umgebungsvariablen auf dem Server.
 - Export und Löschen: in der App unter Mehr → Daten.
+
+## Sicherheit
+
+- Sitzungen gelten 60 Tage. Abmelden löscht nur das Cookie auf dem Gerät. Um **alle** Geräte abzumelden
+  (z. B. bei verlorenem Handy), `SESSION_SECRET` in Vercel ändern und neu deployen.
+- Fehlversuche bei der Anmeldung werden je IP gebremst. Die verlässliche Grenze über alle Instanzen ist
+  eine Rate-Limit-Regel der Vercel Firewall auf `POST /api/login` (z. B. 10 Anfragen pro 10 Minuten je IP).
+- Die CSP erlaubt nur Skripte von der eigenen Domain (kein `'unsafe-inline'`): App-Code liegt in
+  `public/app-<version>.js`, das Login-Skript in `public/login.js`.

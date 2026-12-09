@@ -1,7 +1,7 @@
 // Eigenständige Web-App (Vercel): gleiche Oberfläche, aber Garmin/Withings direkt, eigener Speicher, Login.
 // Ausgabe: public/ (statisch) – die Serverfunktionen liegen in api/, die Zugangsprüfung in middleware.js.
 import * as esbuild from 'esbuild';
-import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync } from 'fs';
+import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from 'fs';
 import { createHash } from 'crypto';
 import path from 'path';
 
@@ -46,6 +46,7 @@ const nRel = copyDir('/home/claude/reliefdata/rel', OUT + '/rel');
 const hashDir = (d) => { const h = createHash('sha1'); if (existsSync(d)) for (const f of readdirSync(d).sort()) h.update(f + ':' + statSync(path.join(d, f)).size); return h.digest('hex').slice(0, 10); };
 const dataVer = hashDir(OUT + '/map') + hashDir(OUT + '/rel');
 const appVer = createHash('sha1').update(js + css).digest('hex').slice(0, 10);
+const APP_JS = 'app-' + appVer + '.js';
 
 const head = `<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -72,10 +73,12 @@ ${head}
 </head>
 <body>
 <div id="app"></div>
-<script>${js.replace(/<\/script/g, '<\\/script')}</script>
-<script>if ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));</script>
+<script src="/${APP_JS}"></script>
 </body>
 </html>`;
+// App-Code als eigene Datei (versionierter Name), damit die CSP ohne 'unsafe-inline' für Skripte auskommt
+for (const f of readdirSync(OUT)) if (/^app-[0-9a-f]+\.js$/.test(f) && f !== APP_JS) rmSync(path.join(OUT, f));
+writeFileSync(OUT + '/' + APP_JS, js + "\nif ('serviceWorker' in navigator) addEventListener('load', () => navigator.serviceWorker.register('/sw.js').catch(() => {}));\n");
 writeFileSync(OUT + '/index.html', html);
 
 // Anmeldeseite (ohne App-Code, ohne externe Abrufe)
@@ -116,10 +119,13 @@ button:disabled { opacity:.5; }
     <button id="go" type="submit">Anmelden</button>
     <div class="err" id="err" role="alert"></div>
   </form>
-  <div class="foot">Nur für dich. Die Sitzung bleibt auf diesem Gerät 180 Tage angemeldet.</div>
+  <div class="foot">Nur für dich. Die Sitzung bleibt auf diesem Gerät 60 Tage angemeldet.</div>
 </main>
-<script>
-const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
+<script src="/login.js"></script>
+</body>
+</html>`;
+writeFileSync(OUT + '/login.html', login);
+writeFileSync(OUT + '/login.js', `const f = document.getElementById('f'), err = document.getElementById('err'), go = document.getElementById('go');
 f.addEventListener('submit', async (e) => {
   e.preventDefault(); err.textContent = ''; go.disabled = true; go.textContent = 'Prüfe …';
   try {
@@ -130,10 +136,7 @@ f.addEventListener('submit', async (e) => {
   } catch (x) { err.textContent = 'Keine Verbindung.'; }
   go.disabled = false; go.textContent = 'Anmelden';
 });
-</script>
-</body>
-</html>`;
-writeFileSync(OUT + '/login.html', login);
+`);
 
 writeFileSync(OUT + '/manifest.webmanifest', JSON.stringify({
   name: 'hansport', short_name: 'hansport', description: 'Training, Gesundheit und Coach – privat.', lang: 'de', id: '/', start_url: '/', scope: '/',
@@ -148,12 +151,16 @@ writeFileSync(OUT + '/manifest.webmanifest', JSON.stringify({
 
 // Service Worker: App offline verfügbar, Kartendaten bleiben im Gerät; API nie zwischenspeichern
 writeFileSync(OUT + '/sw.js', `// hansport ${appVer} / Daten ${dataVer}
-const APP = 'hs-app-${appVer}', DATA = 'hs-data-${dataVer}';
+const APP = 'hs-app2-${appVer}', DATA = 'hs-data-${dataVer}';
 self.addEventListener('install', (e) => { self.skipWaiting(); });
 self.addEventListener('activate', (e) => { e.waitUntil((async () => { for (const k of await caches.keys()) if (k !== APP && k !== DATA) await caches.delete(k); await self.clients.claim(); })()); });
 self.addEventListener('fetch', (e) => {
   const u = new URL(e.request.url);
-  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname === '/login.html') return;
+  if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/api/') || u.pathname === '/login.html' || u.pathname === '/login.js') return;
+  if (u.pathname === '/${APP_JS}') {
+    e.respondWith((async () => { const c = await caches.open(APP); const hit = await c.match(e.request); if (hit) return hit; const r = await fetch(e.request); if (r.ok && !r.redirected) c.put(e.request, r.clone()); return r; })());
+    return;
+  }
   if (u.pathname.startsWith('/map/') || u.pathname.startsWith('/rel/') || u.pathname.startsWith('/icons/')) {
     e.respondWith((async () => { const c = await caches.open(DATA); const hit = await c.match(e.request); if (hit) return hit; const r = await fetch(e.request); if (r.ok && !r.redirected) c.put(e.request, r.clone()); return r; })());
     return;

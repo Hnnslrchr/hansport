@@ -3,7 +3,7 @@
 import { sessionOk } from './lib/auth.js';
 
 export const config = {
-  matcher: ['/((?!api/|login\\.html|login\\.css|icons/|manifest\\.webmanifest|favicon\\.ico|robots\\.txt).*)'],
+  matcher: ['/((?!api/|login\\.html|login\\.css|login\\.js|icons/|manifest\\.webmanifest|favicon\\.ico|robots\\.txt).*)'],
 };
 
 export default async function middleware(request) {
