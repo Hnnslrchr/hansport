@@ -63,7 +63,7 @@ export function Chips({ value, options, onChange, label }) {
   return (
     <div class="chips" role="group" aria-label={label}>
       {options.map(([v, l, color, icon]) => (
-        <button type="button" class="chip" aria-pressed={String(value === v)} onClick={() => onChange(v)}>
+        <button type="button" class="chip" aria-pressed={String(value === v)} onClick={(e) => { onChange(v); try { e.currentTarget.scrollIntoView({ inline: 'nearest', block: 'nearest', behavior: 'smooth' }); } catch (x) { /* alt */ } }}>
           {icon ? <Ico n={icon} cls="chip-ic" /> : color ? <span class="dot" style={{ background: color }} /> : null}{l}
         </button>
       ))}

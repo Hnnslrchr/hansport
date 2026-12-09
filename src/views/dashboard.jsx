@@ -6,6 +6,7 @@ import { Tile, Head, Big, NoData, Ico } from '../ui/hp.jsx';
 import { DayBars, useWidth, niceMax } from '../ui/r5.jsx';
 import { Seg, Chips } from '../ui/kit.jsx';
 import { useData } from './common.jsx';
+import { sportsByUse } from './akt-head.jsx';
 import { push } from '../nav.js';
 import { SPORTS, sportLabel, dsport, sportIcon } from '../sports.js';
 import { km, int, num, today, dayMon, dateShort, relDate, NB } from '../format.js';
@@ -43,7 +44,8 @@ function sum(list) {
   return r;
 }
 
-export function Dashboard() {
+let perMem = 'y';
+export function Dashboard({ sport: shared, setSport: setShared } = {}) {
   const d = useData();
   const t = today();
   const all = useMemo(() => d.list.filter((a) => !a.excluded && a.date), [d]);
@@ -54,9 +56,12 @@ export function Dashboard() {
     const tot = Object.values(by).reduce((x, y) => x + y, 0) || 1;
     return Object.entries(by).sort((x, y) => y[1] - x[1]).filter(([s, v], i) => s !== 'other' && (i < 4 || v / tot >= 0.05)).slice(0, 5).map(([s]) => s);
   }, [all, t]);
-  const [sport, setSport] = useState('all');
-  const [per, setPer] = useState('y');
-  const sp = sport === 'all' || main.includes(sport) ? sport : 'all';
+  const [own, setOwn] = useState('all');
+  const sport = setShared ? shared || 'all' : own, setSport = setShared || setOwn;
+  const order = useMemo(() => sportsByUse(d.list).filter((s) => SPORTS[s] && s !== 'other'), [d]);
+  const [per, setPer] = useState(perMem);
+  const setPerM = (v) => { perMem = v; setPer(v); };
+  const sp = sport === 'all' || order.includes(sport) ? sport : 'all';
   const L = useMemo(() => (sp === 'all' ? all : all.filter((a) => dsport(a) === sp)), [all, sp]);
   const m = sp === 'all' ? 'time' : metricOf(sp);
   const pr = periodOf(per, t);
@@ -65,8 +70,8 @@ export function Dashboard() {
   if (!all.length) return <div class="empty"><h3>Noch keine Aktivitäten</h3>Sobald Garmin abgeglichen ist, erscheint hier dein Überblick.</div>;
   return (
     <div class="dash">
-      <Chips value={sp} onChange={setSport} label="Sportart" options={[['all', 'Alle'], ...main.map((s) => [s, SPORTS[s].short, null, sportIcon(s)])]} />
-      <div class="pad" style="margin:2px 0 12px"><Seg value={per} onChange={setPer} label="Zeitraum" options={[['w', 'Woche'], ['m', 'Monat'], ['y', t.slice(0, 4)], ['12', '12 Mon.']]} /></div>
+      <Chips value={sp} onChange={setSport} label="Sportart" options={[['all', 'Alle'], ...order.map((s) => [s, SPORTS[s].short, null, sportIcon(s)])]} />
+      <div class="pad ak-per"><Seg value={per} onChange={setPerM} label="Zeitraum" options={[['w', 'Woche'], ['m', 'Monat'], ['y', t.slice(0, 4)], ['12', '12 Monate']]} /></div>
       <div class="bento">
         <Totals cur={cur} prev={prev} pr={pr} m={m} sp={sp} L={L} t={t} />
         <YearCurve L={L} m={m} t={t} sp={sp} />

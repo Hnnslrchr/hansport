@@ -6,7 +6,8 @@ import { Chips, Seg, Icon, sportColor } from '../ui/kit.jsx';
 import { MapView, HEAT_LEGEND, appleMapsUrl } from '../ui/map.jsx';
 import { ATTRIBUTION } from '../ui/basemap.js';
 import { decode } from '../geo.js';
-import { SPORT_ORDER, SPORTS } from '../sports.js';
+import { SPORT_ORDER, SPORTS, dsport } from '../sports.js';
+import { sportsByUse } from './akt-head.jsx';
 import { today } from '../format.js';
 import { addDays, periodOf } from '../analysis.js';
 
@@ -16,14 +17,17 @@ const dec = (a) => { let p = decCache.get(a.id); if (!p || p.s !== a.poly) { p =
 let hiCache = { v: -1, items: [] };
 export function heatItems(d) {
   if (hiCache.v === d.v) return hiCache.items;
-  const items = d.list.filter((a) => a.poly && !a.indoor && !a.excluded).map((a) => ({ id: a.id, pts: dec(a), sport: a.sport, date: a.date, color: sportColor(a.sport) }));
+  const items = d.list.filter((a) => a.poly && !a.indoor && !a.excluded).map((a) => ({ id: a.id, pts: dec(a), sport: a.sport, date: a.date, color: sportColor(a.sport), ds: dsport(a) }));
   hiCache = { v: d.v, items };
   return items;
 }
 
-export function MapTab() {
+export function MapTab({ sport: shared, setSport: setShared } = {}) {
   const d = useData();
-  const [sport, setSport] = useState('all');
+  const [own, setOwn] = useState('all');
+  const avail = useMemo(() => sportsByUse(d.list, { gps: true }).filter((s) => SPORTS[s] && s !== 'gym' && s !== 'indoor'), [d]);
+  const want = setShared ? shared || 'all' : own, setSport = setShared || setOwn;
+  const sport = want === 'all' || avail.includes(want) ? want : 'all';
   const [range, setRange] = useState('all');
   const [mode, setMode] = useState('heat');
   const [hits, setHits] = useState(null);
@@ -31,7 +35,7 @@ export function MapTab() {
   const all = heatItems(d);
   const now = today();
   const from = range === 'all' ? '0000' : range === '12m' ? addDays(now, -365) : range === 'season' ? periodOf('season', now).start : range === 'year' ? now.slice(0, 4) + '-01-01' : addDays(now, -90);
-  const items = useMemo(() => all.filter((x) => (sport === 'all' || x.sport === sport) && x.date >= from), [all, sport, from]);
+  const items = useMemo(() => all.filter((x) => (sport === 'all' || x.ds === sport) && x.date >= from), [all, sport, from]);
   const fit = useMemo(() => {
     // dichtestes Gebiet: Median der Startpunkte
     if (!items.length) return null;
@@ -47,7 +51,7 @@ export function MapTab() {
         <MapView class="map-full" heat={items} mode={mode === 'lines' ? 'lines' : 'heat'} fit={fit} fitKey={sport + range} coreRef={core} scaleTop={150}
           onTap={(r) => setHits(r.ids.length ? r : null)} label={'Heatmap deiner GPS-Aktivitäten, ' + items.length + ' Spuren. Für eine Liste die Aktivitäten-Ansicht verwenden.'} />
         <div class="map-tools">
-          <Chips value={sport} onChange={(v) => { setSport(v); setHits(null); }} label="Sportart" options={[['all', 'Alle'], ...SPORT_ORDER.filter((s) => s !== 'gym').map((s) => [s, SPORTS[s].short, sportColor(s)])]} />
+          <Chips value={sport} onChange={(v) => { setSport(v); setHits(null); }} label="Sportart" options={[['all', 'Alle'], ...avail.map((s) => [s, SPORTS[s].short, sportColor(s)])]} />
           <div class="pad"><Seg value={range} onChange={(v) => { setRange(v); setHits(null); }} label="Zeitraum" options={[['all', 'Alles'], ['12m', '12 Monate'], ['season', 'Saison'], ['year', 'Jahr']]} /></div>
         </div>
         {hits ? (

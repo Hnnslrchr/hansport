@@ -1,5 +1,5 @@
 import { h, render, Fragment } from 'preact';
-import { useEffect, useState, useRef } from 'preact/hooks';
+import { useEffect, useState, useRef, useLayoutEffect } from 'preact/hooks';
 import './styles.css';
 import './hp.css';
 import './hp2.css';
@@ -29,16 +29,32 @@ import { webBoot, Sources } from './web/views.jsx';
 import { Check } from './web/check.jsx';
 import { Links } from './views/links.jsx';
 import { Dashboard } from './views/dashboard.jsx';
+import { AktHead } from './views/akt-head.jsx';
 import { startAlign } from './ui/align.js';
 import { startIntro } from './ui/intro.js';
 
-// Aktivitäten mit Umschalter Liste | Karte
+// Aktivitäten: großer Titel wie Heute und Gesundheit, darunter Überblick | Liste | Karte.
+// Der Umschalter bleibt beim Scrollen oben stehen; die Sportart gilt für alle drei Ansichten.
 function ActivitiesRoot() {
-  const [mode, setMode] = useState(() => (location.hash === '#karte' ? 'map' : location.hash === '#liste' ? 'list' : 'dash'));
+  const [mode, setModeS] = useState(() => (location.hash === '#karte' ? 'map' : location.hash === '#liste' ? 'list' : 'dash'));
+  const [sport, setSport] = useState('all');
+  const sc = useRef();
+  const pos = useRef({});
+  const setMode = (m) => { if (sc.current) pos.current[mode] = sc.current.scrollTop; setModeS(m); };
+  useLayoutEffect(() => { if (sc.current) sc.current.scrollTop = pos.current[mode] || 0; }, [mode]);
+  if (mode === 'map') {
+    return (
+      <div class="view flush root" style="padding-bottom:0">
+        <AktHead mode={mode} setMode={setMode} fixed />
+        <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative"><MapTab sport={sport} setSport={setSport} /></div>
+      </div>
+    );
+  }
   return (
-    <div class="view flush root" style="padding-bottom:0">
-      <div style="padding:calc(env(safe-area-inset-top,0px) + 12px) 16px 8px;flex:none"><Seg value={mode} onChange={setMode} label="Ansicht" options={[['dash', 'Überblick'], ['list', 'Liste'], ['map', 'Karte']]} /></div>
-      <div style="flex:1;min-height:0;display:flex;flex-direction:column;position:relative">{mode === 'dash' ? <div class="view" style="padding-top:4px"><Dashboard /><div class="spacer" /></div> : mode === 'list' ? <Activities /> : <MapTab />}</div>
+    <div class="view root ak" ref={sc}>
+      <AktHead mode={mode} setMode={setMode} />
+      {mode === 'dash' ? <Dashboard sport={sport} setSport={setSport} /> : <Activities embedded sport={sport} setSport={setSport} />}
+      <div class="spacer" />
     </div>
   );
 }

@@ -11,11 +11,18 @@ import { climbProgress, scanClimbs } from '../climbs.js';
 import { labelsNear } from '../ui/basemap.js';
 import { hours, km, hm, int, num, monthName, dateMid, dateShort, clock, today, NB } from '../format.js';
 import { ACT_SRC } from '../env.js';
+import { sportsByUse } from './akt-head.jsx';
 
-export function Activities({ sport: initSport, range, label, tab: initTab }) {
+const SUB = [['list', 'Einheiten'], ['routes', 'Strecken'], ['climbs', 'Anstiege']];
+let subMem = 'list';
+export function Activities({ sport: initSport, range, label, tab: initTab, embedded, sport: shared, setSport: setShared }) {
   const d = useData();
-  const [tab, setTab] = useState(initTab || 'list');
-  const [sport, setSport] = useState(initSport || 'all');
+  const [tab, setTabS] = useState(initTab || (embedded ? subMem : 'list'));
+  const setTab = (v) => { setTabS(v); if (embedded) subMem = v; };
+  const [own, setOwn] = useState(initSport || 'all');
+  const sport = embedded ? shared || 'all' : own;
+  const setSport = embedded ? setShared : setOwn;
+  const order = useMemo(() => sportsByUse(d.list), [d]);
   const [q, setQ] = useState('');
   const [limit, setLimit] = useState(120);
   const list = useMemo(() => {
@@ -38,13 +45,17 @@ export function Activities({ sport: initSport, range, label, tab: initTab }) {
     return r;
   }, [list]);
   return (
-    <div class="view" style="position:relative">
-      <Top title={range ? label || "Aktivitäten" : "Aktivitäten"} back={!!range || !!initSport} large={false} actions={<button type="button" class="iconbtn" aria-label="Neue Einheit erfassen" onClick={openAdd}><Icon.plus /></button>} />
-      {!range ? <div class="pad" style="margin-bottom:10px"><Seg value={tab} onChange={setTab} label="Ansicht" options={[['list', 'Einheiten'], ['routes', 'Strecken'], ['climbs', 'Anstiege']]} /></div> : null}
+    <div class={embedded ? 'ak-list' : 'view'} style="position:relative">
+      {embedded ? null : <Top title={range ? label || "Aktivitäten" : "Aktivitäten"} back={!!range || !!initSport} large={false} actions={<button type="button" class="iconbtn" aria-label="Neue Einheit erfassen" onClick={openAdd}><Icon.plus /></button>} />}
+      {!range ? (
+        <div class="ak-sub" role="radiogroup" aria-label="Liste zeigt">
+          {SUB.map(([v, l]) => <button type="button" role="radio" aria-checked={String(tab === v)} class={tab === v ? 'on' : ''} onClick={() => setTab(v)}>{l}</button>)}
+        </div>
+      ) : null}
       {tab === 'list' ? (
         <Fragment>
           <div class="search"><Icon.search /><input type="search" placeholder="Name, Ort oder Notiz" aria-label="Aktivitäten durchsuchen" value={q} onInput={(e) => setQ(e.target.value)} /></div>
-          <Chips value={sport} onChange={setSport} label="Sportart" options={[['all', 'Alle'], ...SPORT_ORDER.filter((s) => d.list.some((a) => dsport(a) === s)).map((s) => [s, SPORTS[s].short, null, sportIcon(s)])]} />
+          <Chips value={sport} onChange={setSport} label="Sportart" options={[['all', 'Alle'], ...order.filter((s) => SPORTS[s]).map((s) => [s, SPORTS[s].short, null, sportIcon(s)])]} />
           {sport !== 'all' && !range ? <SportGoals d={d} sport={sport} /> : null}
           {sport === 'gym' ? <div class="pad" style="margin:4px 0 8px"><button type="button" class="btn sec2 wide" onClick={() => push('gym-exercises')}>Übungen und Fortschritt</button></div> : null}
           {range ? <div class="subhead">{dateMid(range[0])} – {dateMid(range[1])} · {list.length} Einheiten</div> : null}
@@ -58,7 +69,7 @@ export function Activities({ sport: initSport, range, label, tab: initTab }) {
           {list.length > limit ? <div class="pad" style="margin-top:12px"><button type="button" class="btn sec2 wide" onClick={() => setLimit(limit + 200)}>Weitere {Math.min(200, list.length - limit)} laden</button></div> : null}
         </Fragment>
       ) : tab === 'routes' ? <RouteList d={d} /> : <ClimbList d={d} />}
-      <div class="spacer" />
+      {embedded ? null : <div class="spacer" />}
     </div>
   );
 }
@@ -69,7 +80,7 @@ function SportGoals({ d, sport }) {
   return <div class="list" style="margin-bottom:10px">{goals.map((g) => <GoalRow g={g} d={d} />)}</div>;
 }
 
-function openAdd() {
+export function openAdd() {
   openSheet(() => (
     <Sheet title="Neu erfassen">
       <button type="button" class="btn wide" onClick={() => { closeSheet(); startGym(); }}>Gym-Einheit starten</button>
