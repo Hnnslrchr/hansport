@@ -1,16 +1,16 @@
 // Einstellungen → Mitteilungen: Bereitschaft am Morgen (Web-Push), Widget auf dem Sperrbildschirm, Testmitteilung.
+// Ein/Aus gilt je Gerät: Einschalten meldet dieses Gerät an, Ausschalten nur dieses ab.
 import { h } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { Top, Section, Note, Cell, Toggle } from '../ui/kit.jsx';
 import { push } from '../nav.js';
-import { getState, setDoc, toast } from '../store.js';
+import { toast } from '../store.js';
 import { api } from '../web/api.js';
 import WIDGET_SCRIPT from '../../tools/scriptable/hansport-widget.js';
 
 const standalone = () => { try { return matchMedia('(display-mode: standalone)').matches || navigator.standalone === true; } catch (e) { return false; } };
 const supported = () => typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
 const keyBytes = (b64) => { const s = atob(b64.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (b64.length % 4)) % 4)); return Uint8Array.from(s, (c) => c.charCodeAt(0)); };
-const setNotify = (morning) => { const set = getState().settings.main || {}; setDoc('settings/main', { ...set, notify: { ...(set.notify || {}), morning } }); };
 
 async function currentSub() {
   if (!supported()) return null;
@@ -25,7 +25,6 @@ async function enable() {
   const reg = await navigator.serviceWorker.ready;
   const sub = (await reg.pushManager.getSubscription()) || (await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: keyBytes(key) }));
   await api('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'sub', sub: sub.toJSON(), label: /iPad/.test(navigator.userAgent) ? 'iPad' : /iPhone/.test(navigator.userAgent) ? 'iPhone' : 'Browser' }) });
-  setNotify(true);
   return 'on';
 }
 
@@ -35,7 +34,6 @@ async function disable() {
     await api('/api/push', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ a: 'unsub', endpoint: sub.endpoint }) });
     await sub.unsubscribe().catch(() => {});
   }
-  setNotify(false);
 }
 
 export function Notifications() {
@@ -43,7 +41,7 @@ export function Notifications() {
   const [on, setOn] = useState(false);
   const [busy, setBusy] = useState(false);
   const [denied, setDenied] = useState(ok && Notification.permission === 'denied');
-  useEffect(() => { currentSub().then((s) => setOn(!!s && ((getState().settings.main || {}).notify || {}).morning !== false)).catch(() => {}); }, []);
+  useEffect(() => { currentSub().then((s) => setOn(!!s)).catch(() => {}); }, []);
   const flip = async () => {
     setBusy(true);
     try {

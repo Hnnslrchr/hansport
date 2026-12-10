@@ -74,18 +74,34 @@ try {
   check(r.status === 'sent' && /72,4 kg/.test(sent[1].body), 'Gewicht von heute steht drin (' + (sent[1] && sent[1].body) + ')');
   check(/HRV/.test(sent[1].body), 'mit HRV von heute: HRV-Satz');
 
-  // ausgeschaltet
+  // Schalter auf einem Gerät aus (alte globale Einstellung): Widget und andere Geräte laufen weiter
   await putJson('sys/push-state.json', {});
   await db.write([{ path: 'settings/main', op: 'set', data: { notify: { morning: false } } }]);
   r = await runMorning({ now: at('07:10'), deps: deps() });
-  check(r.status === 'off' && sent.length === 2, 'Mitteilung ausgeschaltet: nichts gesendet');
+  check(r.status === 'sent' && sent.length === 3, 'alter Aus-Schalter hält die anderen Geräte nicht auf (' + r.status + ')');
   await db.write([{ path: 'settings/main', op: 'set', data: {} }]);
+
+  // kein Gerät angemeldet: Widget bekommt trotzdem den Wert von heute
+  await putJson('sys/push-subs.json', []);
+  await putJson('sys/push-state.json', {});
+  await putJson('sys/readiness.json', { score: 1, level: 'Ruhe', date: '2000-01-01', at: 1 });
+  r = await runMorning({ now: at('07:12'), deps: deps() });
+  check(r.status === 'sent' && r.sent === 0 && ((await getJson('sys/readiness.json')) || {}).date === romeToday(), 'ohne Geräte: Bereitschaft fürs Widget trotzdem abgelegt');
+  await addSub();
+
+  // Push-Dienst vorübergehend gestört: Tag nicht als gesendet merken, nächster Aufruf versucht es wieder
+  await putJson('sys/push-state.json', {});
+  r = await runMorning({ now: at('07:14'), deps: { ...deps(), sender: async () => { const e = new Error('down'); e.statusCode = 503; throw e; } } });
+  check(r.status === 'send_failed' && !((await getJson('sys/push-state.json')) || {}).sentDay, 'Push-Dienst gestört: später neuer Versuch (' + r.status + ')');
+  check(((await getJson('sys/readiness.json')) || {}).date === romeToday(), 'Push-Dienst gestört: Widget hat den Wert trotzdem');
+  r = await runMorning({ now: at('07:16'), deps: deps() });
+  check(r.status === 'sent' && sent.length === 4, 'nächster Aufruf sendet');
 
   // Garmin-Störung
   mock.set({ down: true });
   await putJson('sys/push-state.json', {});
   r = await runMorning({ now: at('07:20'), deps: deps() });
-  check(r.status === 'error' && sent.length === 2 && !((await getJson('sys/push-state.json')) || {}).sentDay, 'Garmin-Störung: Fehler, nichts gesendet, später neuer Versuch (' + r.status + ')');
+  check(r.status === 'error' && sent.length === 4 && !((await getJson('sys/push-state.json')) || {}).sentDay, 'Garmin-Störung: Fehler, nichts gesendet, später neuer Versuch (' + r.status + ')');
   mock.set({ down: false });
 
   // Text-Bausteine direkt
