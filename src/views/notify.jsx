@@ -61,13 +61,13 @@ export function Notifications() {
         <div class="list">
           <Cell title="Bereitschaft am Morgen" sub="Sobald dein Schlaf da ist" right={<Toggle on={on} disabled={!sa || !ok || busy || denied} onChange={flip} label="Bereitschaft am Morgen" />} />
         </div>
-        {!sa ? <div class="pad" style="margin-top:8px"><Note>Mitteilungen gehen auf dem iPhone nur, wenn hansport vom Home-Bildschirm gestartet wird. In Safari: Teilen → Zum Home-Bildschirm.</Note></div>
-          : denied ? <div class="pad" style="margin-top:8px"><Note kind="warn">Mitteilungen sind blockiert. In den iPhone-Einstellungen unter hansport → Mitteilungen erlauben.</Note></div> : null}
+        {!sa ? <div style="margin-top:8px"><Note>Mitteilungen gehen auf dem iPhone nur, wenn hansport vom Home-Bildschirm gestartet wird. In Safari: Teilen → Zum Home-Bildschirm.</Note></div>
+          : denied ? <div style="margin-top:8px"><Note kind="warn">Mitteilungen sind blockiert. In den iPhone-Einstellungen unter hansport → Mitteilungen erlauben.</Note></div> : null}
+        <div class="pad" style="margin-top:8px"><button type="button" class="btn sec2 wide" onClick={test}>Testmitteilung senden</button></div>
       </Section>
       <Section title="Sperrbildschirm">
         <div class="list"><Cell onClick={() => push('widget-setup')} title="Widget einrichten" sub="Rund oder breit, zeigt die Bereitschaft" /></div>
       </Section>
-      <div class="pad" style="margin-top:16px"><button type="button" class="btn sec2 wide" onClick={test}>Testmitteilung senden</button></div>
       <div class="spacer" />
     </div>
   );
@@ -85,7 +85,7 @@ export function WidgetSetup() {
   return (
     <div class="view">
       <Top title="Widget einrichten" />
-      <Section title="So geht's">
+      <Section title="So geht’s">
         <div class="card p stack" style="gap:10px">
           <div class="small"><b>1.</b> Lade die kostenlose App „Scriptable“ aus dem App Store.</div>
           <div class="small"><b>2.</b> Tippe unten auf „Skript kopieren“. Öffne Scriptable, tippe auf +, füge das Skript ein und nenne es „hansport“.</div>
