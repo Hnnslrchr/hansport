@@ -13,7 +13,8 @@
     "dev": "node tools/dev-server.mjs 8787",
     "test:web": "node test/web/fit.mjs && node test/web/e2e.mjs",
     "build:core": "node tools/build-core.mjs",
-    "test:core": "node test/web/core.mjs"
+    "test:core": "node test/web/core.mjs",
+    "test:server": "node test/web/core.mjs && node test/web/push.mjs && node test/web/morning.mjs && node test/web/widget.mjs"
   },
   "dependencies": {
     "@garmin/fitsdk": "^21.222.0",
