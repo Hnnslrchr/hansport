@@ -38,12 +38,9 @@ und sind nur nach Anmeldung erreichbar.
 Morgens kommt die Bereitschaft als Mitteilung aufs iPhone, sobald der Schlaf von heute bei Garmin ist (mit Gewicht, falls du dich schon gewogen hast). Dieselbe Zahl zeigt das Widget auf dem Sperrbildschirm.
 
 1. **Schlüssel erzeugen:** `node tools/gen-keys.mjs` ausführen. Die fünf Werte in Vercel als Umgebungsvariablen eintragen (bei `VAPID_SUBJECT` deine E-Mail-Adresse einsetzen) und neu deployen.
-2. **Zeitgeber anlegen:** Bei [cron-job.org](https://cron-job.org) einen Auftrag erstellen:
-   - URL `https://<deine-domain>/api/morning`, Methode **POST**
-   - Kopfzeile `Authorization: Bearer <CRON_SECRET>`
-   - Zeitplan: alle 10 Minuten von 5:30 bis 9:30, Zeitzone Europe/Rome
+2. **Zeitgeber:** Läuft als GitHub Action (`.github/workflows/morning.yml`) von 5:30 bis 9:30 alle 10 Minuten gegen `POST /api/morning`. Dafür im Repository das Secret `CRON_SECRET` (gleicher Wert wie in Vercel) und die Variable `HANSPORT_URL` (z. B. `https://hansport-two.vercel.app`) setzen. Geplante Läufe können sich bei GitHub um einige Minuten verspäten; wer es pünktlicher will, legt stattdessen bei [cron-job.org](https://cron-job.org) einen Auftrag an (URL `…/api/morning`, Methode POST, Kopfzeile `Authorization: Bearer <CRON_SECRET>`) und schaltet die Action ab.
 
-   Außerhalb dieses Fensters und nach der ersten Mitteilung des Tages tut die Adresse nichts. Der Dienst sieht nur Adresse und Schlüssel, keine Daten.
+   Außerhalb dieses Fensters und nach der ersten Mitteilung des Tages tut die Adresse nichts. Der Zeitgeber sieht nur Adresse und Schlüssel, keine Daten.
 3. **Mitteilungen einschalten:** hansport vom Home-Bildschirm öffnen (in Safari: Teilen → Zum Home-Bildschirm), dann Mehr → Zonen und Einstellungen → Mitteilungen → „Bereitschaft am Morgen“. Mit „Testmitteilung senden“ prüfen.
 4. **Widget:** Unter Mitteilungen → „Widget einrichten“ das Skript kopieren und in der App Scriptable einfügen, dann das Widget auf dem Sperrbildschirm hinzufügen.
 

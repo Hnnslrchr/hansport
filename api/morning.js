@@ -1,4 +1,4 @@
-// POST /api/morning – vom externen Zeitgeber (cron-job.org), Kopf: Authorization: Bearer <CRON_SECRET>
+// POST /api/morning – vom Zeitgeber (GitHub Action, siehe .github/workflows/morning.yml), Kopf: Authorization: Bearer <CRON_SECRET>
 import { json, fail } from '../lib/http.js';
 import { bearerOk } from '../lib/bearer.js';
 import { runMorning } from '../lib/morning.js';
