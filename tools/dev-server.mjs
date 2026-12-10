@@ -34,7 +34,7 @@ http.createServer(async (req, res) => {
     if (mwRe.test(u.pathname)) { const r = await mw(wreq); if (r) return send(res, r); }
     if (u.pathname.startsWith('/api/')) {
       let name = u.pathname.slice(5).replace(/[^a-z-]/g, '');
-      if (['push', 'widget', 'morning'].includes(name)) name = 'notify'; // wie die Rewrites in vercel.json
+      if (['push', 'widget', 'morning', 'logout'].includes(name)) name = 'hub'; // wie die Rewrites in vercel.json
       const mod = await import(pathToFileURL(path.join(ROOT, 'api', name + '.js')));
       const fn = mod[req.method];
       if (!fn) { res.writeHead(405); return res.end(); }

@@ -1,11 +1,12 @@
-// Eine Funktion für /api/push, /api/widget und /api/morning: Vercel Hobby erlaubt höchstens 12 Funktionen.
-// Die drei Adressen leiten per Rewrite in vercel.json hierher (?r=push|widget|morning); die Logik liegt in lib/routes/.
+// Sammelfunktion für /api/push, /api/widget, /api/morning und /api/logout: Vercel Hobby erlaubt höchstens 12 Funktionen
+// (middleware.js zählt mit). Die Adressen leiten per Rewrite in vercel.json hierher (?r=…); die Logik liegt in lib/routes/.
 import { fail } from '../lib/http.js';
 import * as push from '../lib/routes/push.js';
 import * as widget from '../lib/routes/widget.js';
 import * as morning from '../lib/routes/morning.js';
+import * as logout from '../lib/routes/logout.js';
 
-const ROUTES = { push, widget, morning };
+export const ROUTES = { push, widget, morning, logout };
 
 function handler(req) {
   const u = new URL(req.url);

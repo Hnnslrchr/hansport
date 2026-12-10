@@ -19,22 +19,26 @@
     "api/db.js": {
       "maxDuration": 30
     },
-    "api/notify.js": {
+    "api/hub.js": {
       "maxDuration": 60
     }
   },
   "rewrites": [
     {
       "source": "/api/push",
-      "destination": "/api/notify?r=push"
+      "destination": "/api/hub?r=push"
     },
     {
       "source": "/api/widget",
-      "destination": "/api/notify?r=widget"
+      "destination": "/api/hub?r=widget"
     },
     {
       "source": "/api/morning",
-      "destination": "/api/notify?r=morning"
+      "destination": "/api/hub?r=morning"
+    },
+    {
+      "source": "/api/logout",
+      "destination": "/api/hub?r=logout"
     }
   ],
   "headers": [
