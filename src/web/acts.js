@@ -111,7 +111,8 @@ async function listGarmin(from, to, progress) {
 }
 
 // ---------- Aktivitäten ----------
-async function syncActivities(full, progress) {
+// fit: false (Server-Kern) lädt keine Originaldateien; Karte und Runden holt die App später nach.
+export async function syncActivities(full, progress, { fit = true } = {}) {
   const st = getState();
   const gmeta = st.meta.garmin || {};
   const all = [];
@@ -170,7 +171,7 @@ async function syncActivities(full, progress) {
   writeMonths(changes, touched);
   // Karte (vereinfachte GPS-Linie) und Runden aus der Originaldatei: neueste zuerst, der Rest läuft im Hintergrund weiter
   needPoly.sort((p, q) => { const a = findAct(p), b = findAct(q); return a && b && a.start < b.start ? 1 : -1; });
-  await fillFromFit(needPoly, progress, 25);
+  if (fit) await fillFromFit(needPoly, progress, 25);
   patchDoc('meta/garmin', { linkedAt: gmeta.linkedAt || Date.now(), last: todayIso(), n: (gmeta.n || 0) + added });
   return { fetched: raw.length, added, updated, linked };
 }
@@ -232,7 +233,7 @@ async function fillFromFit(ids, progress, max = 40) {
 }
 
 // ---------- Zonen ----------
-async function syncZones() {
+export async function syncZones() {
   const prev = getState().meta.zones || { hist: [] };
   if (prev.gAt && Date.now() - prev.gAt < 7 * 86400000) return;
   const r = await garmin('/biometric-service/heartRateZones/v2');

@@ -23,6 +23,7 @@ import { ActivityDetail } from './views/activity.jsx';
 import { RouteView, SegmentView, MarkView, CompareView } from './views/routes.jsx';
 import { MapTab } from './views/mapview.jsx';
 import { GymSession, GymExercises, GymExercise, GymTemplates } from './views/gym.jsx';
+import { Notifications, WidgetSetup } from './views/notify.jsx';
 import { More, Goals, GearList, GearItem, Reviews, Review, Settings, DataView, ShareMap, Guide } from './views/more.jsx';
 import { WEB } from './env.js';
 import { webBoot, Sources } from './web/views.jsx';
@@ -80,6 +81,8 @@ const VIEWS = {
   reviews: () => <Reviews />,
   review: (p) => <Review ym={p.ym} />,
   settings: () => <Settings />,
+  notifications: () => <Notifications />,
+  'widget-setup': () => <WidgetSetup />,
   sources: () => <Sources />,
   check: () => <Check />,
   links: () => <Links />,

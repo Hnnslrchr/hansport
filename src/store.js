@@ -35,6 +35,7 @@ export function emit() {
 export function setStatus(p) { Object.assign(state.status, p); emit(); }
 let toastTimer = null;
 export function toast(text, kind = 'info') {
+  if (headless) return;
   state.toast = { text, kind, at: Date.now() };
   emit();
   clearTimeout(toastTimer);
@@ -44,6 +45,7 @@ export function toast(text, kind = 'info') {
 // ---------- Lokaler Zwischenspeicher ----------
 let cacheTimer = null;
 function saveCache() {
+  if (headless) return;
   clearTimeout(cacheTimer);
   cacheTimer = setTimeout(() => {
     const snap = {};
@@ -85,7 +87,24 @@ async function runPath(path) {
   }
 }
 
+// ---------- Kopfloser Betrieb (Server): Zustand aus der Datenbank, Schreibungen werden gesammelt ----------
+let headless = false;
+let collected = new Map(); // path -> op
+export function hydrate(dbo) {
+  headless = true;
+  collected = new Map();
+  for (const c of COLLS) state[c] = { ...((dbo && dbo.colls && dbo.colls[c]) || {}) };
+  state.status.boot = false; state.status.db = 'ok';
+  version++;
+}
+export function takeOps() {
+  const out = [...collected].map(([path, op]) => (op.op === 'del' ? { path, op: 'del' } : { path, op: 'set', data: op.data }));
+  collected = new Map();
+  return out;
+}
+
 function enqueue(path, op) {
+  if (headless) { collected.set(path, op); return; }
   pending.set(path, op);
   runPath(path);
 }

@@ -4,27 +4,19 @@ import * as esbuild from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from 'fs';
 import { createHash } from 'crypto';
 import path from 'path';
+import { webSwap } from './tools/esbuild-swap.mjs';
 
 const prod = !process.argv.includes('--dev');
 const SRC = path.resolve('src');
 const WEBDIR = path.join(SRC, 'web');
-// Module der Claude-Version durch die Web-Varianten ersetzen (nicht innerhalb von src/web selbst)
-const swap = {
-  name: 'web-swap',
-  setup(b) {
-    b.onResolve({ filter: /(^|\/)(platform|strava|health)\.js$/ }, (args) => {
-      if (args.importer.startsWith(WEBDIR)) return null;
-      const target = path.resolve(args.resolveDir, args.path);
-      const map = { [path.join(SRC, 'platform.js')]: 'platform.js', [path.join(SRC, 'strava.js')]: 'acts.js', [path.join(SRC, 'health.js')]: 'health.js' };
-      return map[target] ? { path: path.join(WEBDIR, map[target]) } : null;
-    });
-  },
-};
+const swap = webSwap(SRC);
+// Vorlage des Widget-Skripts als Text in die App (Einstellungen → Widget einrichten)
+const rawScript = { name: 'raw-scriptable', setup(b) { b.onLoad({ filter: /tools[\\/]scriptable[\\/].*\.js$/ }, (a) => ({ contents: readFileSync(a.path, 'utf8'), loader: 'text' })); } };
 
 const r = await esbuild.build({
   entryPoints: ['src/main.jsx'], bundle: true, write: false, format: 'iife', target: ['safari15', 'chrome100'],
   jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment', minify: prod, legalComments: 'none',
-  loader: { '.css': 'css', '.woff2': 'dataurl' }, outdir: 'out', plugins: [swap],
+  loader: { '.css': 'css', '.woff2': 'dataurl' }, outdir: 'out', plugins: [swap, rawScript],
   define: { 'process.env.NODE_ENV': '"production"', __WEB__: 'true' },
 });
 let js = '', css = '';
@@ -172,6 +164,21 @@ self.addEventListener('fetch', (e) => {
       catch (x) { return (await c.match('/')) || Response.error(); }
     })());
   }
+});
+// Mitteilungen (Bereitschaft am Morgen, Test): anzeigen und beim Antippen hansport öffnen
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'hansport', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'hansport', { body: d.body || '', tag: d.tag || 'hansport', icon: '/icons/silber-192.png', badge: '/icons/silber-192.png', data: { url: d.url || '/#heute' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/#heute', self.location.origin).href;
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) if (new URL(c.url).origin === self.location.origin) { await c.focus(); try { await c.navigate(url); } catch (x) { /* egal */ } return; }
+    await self.clients.openWindow(url);
+  })());
 });
 `);
 writeFileSync(OUT + '/robots.txt', 'User-agent: *\nDisallow: /\n');

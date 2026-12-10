@@ -1,0 +1,27 @@
+# Zeitgeber für die Morgen-Mitteilung: ruft /api/morning alle 10 Minuten auf.
+# GitHub rechnet in UTC. 3:00–8:59 UTC deckt 5:30–9:30 in Europe/Rome im Sommer und im Winter ab;
+# außerhalb des Fensters und nach der ersten Mitteilung des Tages tut der Server nichts.
+# Geplante Läufe können sich bei GitHub um einige Minuten verspäten.
+name: Morgen-Prüfung
+on:
+  schedule:
+    - cron: '7,17,27,37,47,57 3-8 * * *'
+  workflow_dispatch:
+concurrency:
+  group: morning
+  cancel-in-progress: false
+permissions: {}
+jobs:
+  morning:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: /api/morning aufrufen
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          URL: ${{ vars.HANSPORT_URL }}
+        run: |
+          code=$(curl -sS -o out.json -w '%{http_code}' --max-time 90 -X POST \
+            -H "Authorization: Bearer $CRON_SECRET" "$URL/api/morning")
+          echo "HTTP $code"; cat out.json; echo
+          test "$code" = 200

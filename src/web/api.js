@@ -1,7 +1,12 @@
 // Aufrufe an die eigenen Serverfunktionen (Garmin, FIT, Withings)
 export class ApiError extends Error { constructor(code, message, status) { super(message || code); this.code = code; this.status = status; } }
 
+// Auf dem Server (Kern ohne Oberfläche) ersetzt ein Transport die HTTP-Aufrufe an die eigenen Funktionen.
+let transport = null;
+export function setTransport(fn) { transport = fn; }
+
 export async function api(url, opts = {}) {
+  if (transport) return transport(url, opts);
   let r;
   try { r = await fetch(url, { credentials: 'same-origin', cache: 'no-store', ...opts }); }
   catch (e) { throw new ApiError('unavailable', 'Keine Verbindung zum Server'); }
