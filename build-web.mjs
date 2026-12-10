@@ -163,6 +163,21 @@ self.addEventListener('fetch', (e) => {
     })());
   }
 });
+// Mitteilungen (Bereitschaft am Morgen, Test): anzeigen und beim Antippen hansport öffnen
+self.addEventListener('push', (e) => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch (x) { d = { title: 'hansport', body: e.data ? e.data.text() : '' }; }
+  e.waitUntil(self.registration.showNotification(d.title || 'hansport', { body: d.body || '', tag: d.tag || 'hansport', icon: '/icons/silber-192.png', badge: '/icons/silber-192.png', data: { url: d.url || '/#heute' } }));
+});
+self.addEventListener('notificationclick', (e) => {
+  e.notification.close();
+  const url = new URL((e.notification.data && e.notification.data.url) || '/#heute', self.location.origin).href;
+  e.waitUntil((async () => {
+    const all = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+    for (const c of all) if (new URL(c.url).origin === self.location.origin) { await c.focus(); try { await c.navigate(url); } catch (x) { /* egal */ } return; }
+    await self.clients.openWindow(url);
+  })());
+});
 `);
 writeFileSync(OUT + '/robots.txt', 'User-agent: *\nDisallow: /\n');
 console.log('public/index.html', (html.length / 1024).toFixed(0) + ' KiB', '· Karte kopiert', nMap, '· Relief kopiert', nRel, '· app', appVer, 'daten', dataVer);
