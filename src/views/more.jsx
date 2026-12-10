@@ -350,7 +350,12 @@ export function Settings() {
   return (
     <div class="view">
       <Top title="Einstellungen" />
-      {WEB ? <div class="list" style="margin-bottom:8px"><Cell onClick={() => push('sources')} title="Datenquellen" sub="Garmin, Withings, Strava, athletedata" /></div> : null}
+      {WEB ? (
+        <div class="list" style="margin-bottom:8px">
+          <Cell onClick={() => push('sources')} title="Datenquellen" sub="Garmin, Withings, Strava, athletedata" />
+          <Cell onClick={() => push('notifications')} title="Mitteilungen" sub="Bereitschaft am Morgen, Widget" />
+        </div>
+      ) : null}
       <Section title="Zonen-Verlauf">
         <div class="list">
           {hist.slice().reverse().map((z) => (
@@ -363,7 +368,6 @@ export function Settings() {
       </Section>
       {edit ? <ZoneEditor z={edit} onDone={() => setEdit(null)} /> : null}
       <Map3dSetting set={set} />
-      {WEB ? <div class="list" style="margin-bottom:8px"><Cell onClick={() => push('notifications')} title="Mitteilungen" sub="Bereitschaft am Morgen, Widget" /></div> : null}
       <Section title="Darstellung">
         <div class="card p stack" style="gap:8px">
           <Seg value={set.theme || 'auto'} onChange={(v) => { setDoc('settings/main', { ...set, theme: v }); document.documentElement.dataset.theme = v === 'auto' ? '' : v; }} label="Erscheinungsbild" options={[['auto', 'System'], ['light', 'Hell'], ['dark', 'Dunkel']]} />
