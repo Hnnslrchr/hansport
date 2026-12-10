@@ -59,6 +59,11 @@ export function Seg({ value, options, onChange, label }) {
   );
 }
 
+// Ein/Aus-Schalter (wie iOS)
+export function Toggle({ on, onChange, disabled, label }) {
+  return <button type="button" role="switch" class="tgl" aria-checked={String(!!on)} aria-label={label} disabled={disabled} onClick={(e) => { e.stopPropagation(); onChange(!on); }}><span /></button>;
+}
+
 export function Chips({ value, options, onChange, label }) {
   return (
     <div class="chips" role="group" aria-label={label}>

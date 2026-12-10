@@ -10,11 +10,13 @@ const prod = !process.argv.includes('--dev');
 const SRC = path.resolve('src');
 const WEBDIR = path.join(SRC, 'web');
 const swap = webSwap(SRC);
+// Vorlage des Widget-Skripts als Text in die App (Einstellungen → Widget einrichten)
+const rawScript = { name: 'raw-scriptable', setup(b) { b.onLoad({ filter: /tools[\\/]scriptable[\\/].*\.js$/ }, (a) => ({ contents: readFileSync(a.path, 'utf8'), loader: 'text' })); } };
 
 const r = await esbuild.build({
   entryPoints: ['src/main.jsx'], bundle: true, write: false, format: 'iife', target: ['safari15', 'chrome100'],
   jsx: 'transform', jsxFactory: 'h', jsxFragment: 'Fragment', minify: prod, legalComments: 'none',
-  loader: { '.css': 'css', '.woff2': 'dataurl' }, outdir: 'out', plugins: [swap],
+  loader: { '.css': 'css', '.woff2': 'dataurl' }, outdir: 'out', plugins: [swap, rawScript],
   define: { 'process.env.NODE_ENV': '"production"', __WEB__: 'true' },
 });
 let js = '', css = '';
