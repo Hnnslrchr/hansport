@@ -8,9 +8,9 @@ const h = (d) => [...d].reduce((s, c) => (s * 31 + c.charCodeAt(0)) % 9973, 7);
 export const romeToday = () => new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Rome' }).format(new Date());
 const TOKEN = 'eyJhbGciOiJub25lIn0.' + Buffer.from(JSON.stringify({ exp: Math.floor(Date.now() / 1000) + 86400 })).toString('base64url') + '.sig';
 
-// opts: { sleepToday, hrvToday, weightToday, weightYesterday, tokenFail } – jederzeit über mock.set() änderbar
+// opts: { sleepToday, hrvToday, weightToday, weightYesterday, tokenFail, down (Garmin-Abfragen scheitern) } – jederzeit über mock.set() änderbar
 export function startMock(port, opts = {}) {
-  const o = { sleepToday: true, hrvToday: true, weightToday: false, weightYesterday: false, tokenFail: false, ...opts };
+  const o = { sleepToday: true, hrvToday: true, weightToday: false, weightYesterday: false, tokenFail: false, down: false, ...opts };
   const calls = {};
   const today = romeToday();
   const acts = [];
@@ -43,6 +43,7 @@ export function startMock(port, opts = {}) {
       res.writeHead(200, { 'content-type': 'text/plain' }); return res.end(TOKEN);
     }
     if (req.headers.authorization !== 'Bearer ' + TOKEN) return json({ error: 'unauthorized' }, 401);
+    if (o.down) return json({ error: 'internal' }, 503);
     let m;
     if (p === '/activitylist-service/activities/search/activities') {
       let l = acts.slice().sort((a, b) => (a.startTimeLocal < b.startTimeLocal ? -1 : 1));
