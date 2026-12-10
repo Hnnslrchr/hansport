@@ -15,7 +15,7 @@ const { check, done } = checker();
 const { runMorning, morningMessage } = await import('../../lib/morning.js');
 const { getJson, putJson } = await import('../../lib/blob.js');
 const db = await import('../../lib/db.js');
-const { POST } = await import('../../api/morning.js');
+const { POST } = await import('../../lib/routes/morning.js');
 
 // Uhrzeit heute in Rom → Date
 const at = (hhmm) => { const d = romeToday(); for (const off of ['+01:00', '+02:00']) { const t = new Date(d + 'T' + hhmm + ':00' + off); if (new Intl.DateTimeFormat('de-DE', { timeZone: 'Europe/Rome', hour: '2-digit', minute: '2-digit' }).format(t) === hhmm) return t; } throw new Error('Zeit'); };

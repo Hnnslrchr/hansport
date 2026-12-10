@@ -9,7 +9,7 @@ process.env.WIDGET_TOKEN = 'widget-token-test-123456';
 const { check, done } = checker();
 let n = 0; // je Fall eine frische Server-Instanz (die Adresse merkt sich den Wert 10 Minuten)
 const { putJson } = await import('../../lib/blob.js');
-const call = async (auth) => { const { GET } = await import('../../api/widget.js?i=' + n++); const r = await GET(new Request('https://hs.example/api/widget', { headers: auth ? { authorization: auth } : {} })); return { s: r.status, h: r.headers, j: await r.json().catch(() => null) }; };
+const call = async (auth) => { const { GET } = await import('../../lib/routes/widget.js?i=' + n++); const r = await GET(new Request('https://hs.example/api/widget', { headers: auth ? { authorization: auth } : {} })); return { s: r.status, h: r.headers, j: await r.json().catch(() => null) }; };
 const yesterday = (() => { const d = new Date(romeToday() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() - 1); return d.toISOString().slice(0, 10); })();
 
 try {

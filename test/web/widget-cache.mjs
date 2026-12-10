@@ -7,7 +7,7 @@ rmSync(DATA, { recursive: true, force: true }); mkdirSync(DATA + '/sys', { recur
 process.env.HANSPORT_LOCAL_DATA = DATA;
 process.env.WIDGET_TOKEN = 'widget-token-test-123456';
 const { check, done } = checker();
-const { GET } = await import('../../api/widget.js');
+const { GET } = await import('../../lib/routes/widget.js');
 const call = async () => (await GET(new Request('https://hs.example/api/widget', { headers: { authorization: 'Bearer widget-token-test-123456' } }))).json();
 writeFileSync(DATA + '/sys/readiness.json', JSON.stringify({ score: 70, level: 'Normal', date: romeToday(), at: 1 }));
 check((await call()).score === 70, 'erster Abruf liest den Speicher');

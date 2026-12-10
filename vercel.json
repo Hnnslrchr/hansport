@@ -19,10 +19,24 @@
     "api/db.js": {
       "maxDuration": 30
     },
-    "api/morning.js": {
+    "api/notify.js": {
       "maxDuration": 60
     }
   },
+  "rewrites": [
+    {
+      "source": "/api/push",
+      "destination": "/api/notify?r=push"
+    },
+    {
+      "source": "/api/widget",
+      "destination": "/api/notify?r=widget"
+    },
+    {
+      "source": "/api/morning",
+      "destination": "/api/notify?r=morning"
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
