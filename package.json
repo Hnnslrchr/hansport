@@ -11,7 +11,9 @@
     "build:web": "node build-web.mjs",
     "build:artifact": "node build.mjs",
     "dev": "node tools/dev-server.mjs 8787",
-    "test:web": "node test/web/fit.mjs && node test/web/e2e.mjs"
+    "test:web": "node test/web/fit.mjs && node test/web/e2e.mjs",
+    "build:core": "node tools/build-core.mjs",
+    "test:core": "node test/web/core.mjs"
   },
   "dependencies": {
     "@vercel/blob": "^2.9.0",

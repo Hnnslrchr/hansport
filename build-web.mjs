@@ -4,22 +4,12 @@ import * as esbuild from 'esbuild';
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from 'fs';
 import { createHash } from 'crypto';
 import path from 'path';
+import { webSwap } from './tools/esbuild-swap.mjs';
 
 const prod = !process.argv.includes('--dev');
 const SRC = path.resolve('src');
 const WEBDIR = path.join(SRC, 'web');
-// Module der Claude-Version durch die Web-Varianten ersetzen (nicht innerhalb von src/web selbst)
-const swap = {
-  name: 'web-swap',
-  setup(b) {
-    b.onResolve({ filter: /(^|\/)(platform|strava|health)\.js$/ }, (args) => {
-      if (args.importer.startsWith(WEBDIR)) return null;
-      const target = path.resolve(args.resolveDir, args.path);
-      const map = { [path.join(SRC, 'platform.js')]: 'platform.js', [path.join(SRC, 'strava.js')]: 'acts.js', [path.join(SRC, 'health.js')]: 'health.js' };
-      return map[target] ? { path: path.join(WEBDIR, map[target]) } : null;
-    });
-  },
-};
+const swap = webSwap(SRC);
 
 const r = await esbuild.build({
   entryPoints: ['src/main.jsx'], bundle: true, write: false, format: 'iife', target: ['safari15', 'chrome100'],
